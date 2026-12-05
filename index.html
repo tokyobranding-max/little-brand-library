@@ -218,6 +218,10 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null}})()}
 </aside>
 <div>
 <p class="localnote">この公開版では、自分の本棚・POP・並べ替えは、このブラウザの中だけに保存されます。ほかの人には見えません。</p>
+<div class="case"><div class="axis" aria-hidden="true">抽象<i></i>具体</div><div class="rows" id="rows"></div></div>
+<p class="note">本を押すと案内カードが開き、合わせて読みたい3冊も見られます。気になる本は、いちばん上の「あなたの本棚」へドラッグして自分の本棚に入れられます。</p>
+</div>
+<aside class="concol" aria-label="本のコンシェルジュ">
 <section class="conc" id="conc" aria-labelledby="conch">
 <div class="conc-h"><p class="conc-k">BOOK CONCIERGE</p><h2 id="conch">本のコンシェルジュ</h2><p>いまの課題や、知りたいことを書いてください。100冊の蔵書から、読む順番つきで本を選びます。</p></div>
 <form id="concf"><textarea id="concq" rows="3" maxlength="600" placeholder="例：創業3年目。社員が増えて、会社らしさが薄れてきた気がする。何から考えればいい？"></textarea>
@@ -225,9 +229,8 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null}})()}
 <p class="conc-st" id="concst" role="status"></p>
 <div class="conc-out" id="conco"></div>
 </section>
-<div class="case"><div class="axis" aria-hidden="true">抽象<i></i>具体</div><div class="rows" id="rows"></div></div>
-<p class="note">本を押すと案内カードが開き、合わせて読みたい3冊も見られます。気になる本は、いちばん上の「あなたの本棚」へドラッグして自分の本棚に入れられます。</p>
-</div></div></div></section>
+</aside>
+</div></div></section>
 
 <style>
 .mine{background:#efe4cf;color:#2a2018}
@@ -496,6 +499,21 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 #popdlg .cl label{position:relative}
 #popdlg .dbar .del{border-color:#b3261e;color:#b3261e}
 @media(max-width:600px){#popdlg .pf{grid-template-columns:1fr}}
+
+.shelfband>.in{max-width:1680px}
+.shelfband .lib{grid-template-columns:300px minmax(0,1fr) 340px!important}
+.concol{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;scrollbar-width:thin}
+.concol .conc{margin:0;padding:18px 16px}
+.concol .conc h2{font-size:19px}.concol .conc-h p{font-size:13px}
+.concol .conc textarea{font-size:14px}
+.concol .conc-row{flex-direction:column;align-items:stretch}.concol #concb{justify-content:center}
+.concol .conc-ex button{font-size:12px}
+.concol .conc-intro{font-size:13.5px;padding:12px}
+.concol .conc-it{grid-template-columns:20px 56px 1fr;gap:10px}.concol .conc-cv{width:56px}
+.concol .conc-no{font-size:18px}.concol .conc-it h3{font-size:14px}.concol .conc-it .why{font-size:13px;line-height:1.7}
+.concol .conc-it .act button{font-size:11.5px;padding:4px 8px}
+@media(max-width:1320px){.shelfband .lib{grid-template-columns:300px minmax(0,1fr)!important}.concol{grid-column:2;grid-row:1;position:static;max-height:none}.shelfband .lib>div{grid-column:2}.shelfband .lib>.side{grid-row:1/span 2}}
+@media(max-width:860px){.shelfband .lib{grid-template-columns:1fr!important}.concol,.shelfband .lib>div,.shelfband .lib>.side{grid-column:1;grid-row:auto}}
 </style>
 <dialog id="popdlg" aria-label="棚のPOPを編集">
 <form id="popf">
