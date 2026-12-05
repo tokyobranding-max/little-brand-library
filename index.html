@@ -26,13 +26,25 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:2px;text-decoration:none;font-weight:700;font-size:15px;background:var(--card);color:var(--ink);cursor:pointer}
 .btn.dark{background:var(--ink);color:var(--bg)}
 .btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8a7a55;outline-offset:2px}
-.nodb #mine,.nodb .myrow,.nodb a[href="#mine"],.nodb .cta2 .top{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <script>
-if(/(^|\.)(github\.io|tokyobranding\.org)$/.test(location.hostname)){document.documentElement.classList.add('nodb')}
+if(/(^|\.)(github\.io|tokyobranding\.org)$/.test(location.hostname)||location.protocol==='file:'&&!window.claude){document.documentElement.classList.add('localdb');
+(function(){const K='lbl-localdb-v1';let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};const subs={};
+const snap=c=>({docs:Object.keys(S).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),exists:true,data:()=>S[k],metadata:{fromCache:false}}))});
+const emit=c=>(subs[c]||[]).forEach(f=>{try{f(snap(c))}catch(e){}});
+const docRef=path=>{const c=path.split('/')[0];return{id:path.split('/')[1],path,
+set:async d=>{S[path]=JSON.parse(JSON.stringify(d));save();emit(c)},
+update:async d=>{S[path]={...(S[path]||{}),...JSON.parse(JSON.stringify(d))};save();emit(c)},
+delete:async()=>{delete S[path];save();emit(c)},
+get:async()=>({id:path.split('/')[1],exists:path in S,data:()=>S[path]})}};
+const col=c=>({path:c,doc:id=>docRef(c+'/'+(id||('l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)))),
+onSnapshot:(f)=>{(subs[c]=subs[c]||[]).push(f);setTimeout(()=>f(snap(c)),0);return()=>{subs[c]=subs[c].filter(x=>x!==f)}}});
+const db={collection:col,doc:docRef};const user={canEdit:async()=>true,isOwner:async()=>true,id:async()=>'me',can:async()=>true};
+window.claude={use:async n=>n==='db'?db:n==='user'?user:null}})()}
 </script>
 
 <style>
@@ -177,6 +189,7 @@ if(/(^|\.)(github\.io|tokyobranding\.org)$/.test(location.hostname)){document.do
 <button class="btn" id="arrb" aria-pressed="false" hidden>本とPOPを並べ替える</button>
 <span class="count" id="cnt"></span>
 </div>
+<p class="localnote">この公開版では、自分の本棚・POP・並べ替えは、このブラウザの中だけに保存されます。ほかの人には見えません。</p>
 <p class="arrmsg" id="arrmsg" role="status"></p>
 <div class="case"><div class="axis" aria-hidden="true">抽象<i></i>具体</div><div class="rows" id="rows"></div></div>
 <p class="note">本を押すと案内カードが開き、合わせて読みたい3冊も見られます。気になる本は、いちばん上の「あなたの本棚」へドラッグして自分の本棚に入れられます。</p>
@@ -414,6 +427,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .ftop span{font-size:10px;margin-top:2px;letter-spacing:.05em}
 .ftop.on{opacity:1;transform:none;pointer-events:auto}
 .ftop:hover{background:#141414}.ftop:focus-visible{outline:3px solid #8a7a55;outline-offset:3px}
+.localnote{display:none;margin:0 0 10px;font-size:13px;color:var(--sub)}.localdb .localnote{display:block}
 .arrmsg{margin:0 0 10px;font-size:13.5px;color:var(--sub)}.arrmsg:empty{display:none}
 #arrb[hidden]{display:none}#arrb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .row.arr [data-k]{cursor:grab;outline:1px dashed rgba(0,0,0,.35);outline-offset:3px}
