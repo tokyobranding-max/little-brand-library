@@ -33,6 +33,25 @@ a{color:inherit}
 .side #arrb{background:transparent;color:#efece5;border:1px solid #efece5;width:100%;justify-content:center;text-align:center}
 .side #arrb[aria-pressed=true]{background:#efece5;color:var(--wood)}
 .side .arrmsg{font-size:12.5px;line-height:1.7;color:#d9d3c8;margin:10px 0 0}.side .count{font-size:12px;color:#d9d3c8}
+.conc{background:#fff;border:1px solid var(--line);border-radius:4px;padding:22px 24px;margin:0 0 22px}
+.conc-k{font-size:11px;letter-spacing:.18em;color:#8a7d68;margin:0 0 4px;font-weight:700}
+.conc h2{margin:0 0 6px;font-size:22px}.conc-h p{margin:0 0 12px;font-size:14px;color:#555}
+.conc textarea{width:100%;box-sizing:border-box;border:1px solid var(--ink);border-radius:3px;padding:12px;font:inherit;font-size:15px;line-height:1.7;resize:vertical;background:#fdfcf9}
+.conc-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.conc-ex{display:flex;flex-wrap:wrap;gap:6px;flex:1}.conc-ex button{all:unset;cursor:pointer;font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;background:#f6f3ec}.conc-ex button:hover{border-color:var(--ink)}
+.conc #concb{all:unset;cursor:pointer;white-space:nowrap;padding:0 26px;min-height:46px;display:inline-flex;align-items:center;background:var(--ink);color:#fff;font-weight:700;font-size:15px;border-radius:3px}.conc #concb:hover{opacity:.85}.conc #concb[disabled]{opacity:.5;cursor:wait}
+.conc-st{font-size:13px;color:#6b6152;margin:10px 0 0;min-height:1em}
+.conc-intro{font-size:15px;line-height:1.9;margin:14px 0 4px;padding:14px 16px;background:#f6f3ec;border-left:3px solid var(--ink)}
+.conc-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.conc-it{display:grid;grid-template-columns:28px 74px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.conc-no{font-size:22px;font-weight:700;color:#8a7d68;line-height:1}
+.conc-cv{all:unset;cursor:pointer;width:74px;aspect-ratio:2/3;background:#e9e3d6;border-radius:2px;overflow:hidden;box-shadow:2px 3px 8px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:11px;padding:0;text-align:center}
+.conc-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.conc-it h3{margin:0 0 2px;font-size:16px}.conc-it .au{font-size:12.5px;color:#6b6152;margin:0 0 6px}
+.conc-it .why{margin:0 0 8px;font-size:14px;line-height:1.8}
+.conc-it .act{display:flex;gap:8px;flex-wrap:wrap}.conc-it .act button{all:unset;cursor:pointer;font-size:12.5px;padding:5px 12px;border:1px solid var(--ink);border-radius:3px}.conc-it .act button[disabled]{opacity:.5;cursor:default}
+.conc-note{font-size:12px;color:#8a7d68;margin:12px 0 0}
+@media(max-width:600px){.conc{padding:18px 16px}.conc-it{grid-template-columns:22px 60px 1fr}.conc-cv{width:60px}}
 </style>
 </head>
 <body>
@@ -199,6 +218,13 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null}})()}
 </aside>
 <div>
 <p class="localnote">この公開版では、自分の本棚・POP・並べ替えは、このブラウザの中だけに保存されます。ほかの人には見えません。</p>
+<section class="conc" id="conc" aria-labelledby="conch">
+<div class="conc-h"><p class="conc-k">BOOK CONCIERGE</p><h2 id="conch">本のコンシェルジュ</h2><p>いまの課題や、知りたいことを書いてください。100冊の蔵書から、読む順番つきで本を選びます。</p></div>
+<form id="concf"><textarea id="concq" rows="3" maxlength="600" placeholder="例：創業3年目。社員が増えて、会社らしさが薄れてきた気がする。何から考えればいい？"></textarea>
+<div class="conc-row"><div class="conc-ex" id="concex"></div><button class="top" id="concb" type="submit">本を選んでもらう</button></div></form>
+<p class="conc-st" id="concst" role="status"></p>
+<div class="conc-out" id="conco"></div>
+</section>
 <div class="case"><div class="axis" aria-hidden="true">抽象<i></i>具体</div><div class="rows" id="rows"></div></div>
 <p class="note">本を押すと案内カードが開き、合わせて読みたい3冊も見られます。気になる本は、いちばん上の「あなたの本棚」へドラッグして自分の本棚に入れられます。</p>
 </div></div></div></section>
@@ -735,6 +761,55 @@ renderList();
 
 document.addEventListener('click',e=>{if(e.target.closest('[data-top]')){e.preventDefault();const sm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';scrollTo({top:0,behavior:sm});const sd=document.querySelector('.side');sd&&sd.scrollTo({top:0,behavior:sm})}});
 {const ft=document.getElementById('ftop');const chk=()=>ft.classList.toggle('on',scrollY>500);addEventListener('scroll',chk,{passive:true});chk()}
+/* ===== 本のコンシェルジュ ===== */
+{
+const qEl=$('concq'),out=$('conco'),st=$('concst'),btn=$('concb');
+const EX=['社員が増えて、会社らしさが薄れてきた','新規事業のコンセプトが言葉にならない','ブランドに投資する意味を経営陣に説明したい','チームの心理的安全性を高めたい','AI時代に、人が担う仕事は何か考えたい'];
+EX.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{qEl.value=t;qEl.focus()};$('concex').append(b)});
+let SAMPLE=null;
+(async()=>{try{SAMPLE=window.claude&&await window.claude.use('sample')}catch(e){SAMPLE=null}})();
+const cat=()=>B.map(b=>`${b[0]}|${b[2]}|${b[3]}|${SH[b[1]][1]}|${b[4]||''}|${(KW[b[0]]||[]).join('・')}`).join('\n');
+function bigr(s){s=String(s).toLowerCase().replace(/[\s、。・，,.!?！？「」『』（）()]/g,'');const r=new Set();for(let i=0;i<s.length-1;i++)r.add(s.slice(i,i+2));return r}
+function local(q){const qb=bigr(q);const sc=B.map(b=>{const txt=[b[2],b[3],b[4],SH[b[1]][1],SH[b[1]][2],(KW[b[0]]||[]).join(' ')].join(' ');const tb=bigr(txt);let s=0;qb.forEach(x=>{if(tb.has(x))s++});if(b[0]<=27)s+=.3;return{b,s}}).sort((a,b)=>b.s-a.s);
+ const picks=[],used=new Set();for(const x of sc){if(picks.length>=5)break;if(x.s<1&&picks.length>=3)break;if(used.has(x.b[1])&&picks.length<3&&sc.some(y=>y.s>=x.s&&!used.has(y.b[1])&&!picks.includes(y)))continue;picks.push(x);used.add(x.b[1])}
+ picks.sort((a,b)=>a.b[1]-b.b[1]);
+ return{intro:'いただいた言葉に近い本を、抽象度の高い棚から順に並べました。上から読むと、「なぜ」から「どうやるか」へ降りていけます。',picks:picks.map(x=>({n:x.b[0],why:`${SH[x.b[1]][1]}の棚の一冊。${x.b[4]||''}`}))}}
+function render(r,isLocal){out.textContent='';
+ if(r.intro){const p=document.createElement('p');p.className='conc-intro';p.textContent=r.intro;out.append(p)}
+ const ol=document.createElement('ol');ol.className='conc-list';
+ (r.picks||[]).forEach((pk,i)=>{const b=B[(+pk.n)-1];if(!b)return;const li=document.createElement('li');li.className='conc-it';
+  li.innerHTML=`<span class="conc-no">${i+1}</span><button class="conc-cv" type="button" aria-label="『${esc(b[2])}』の案内を開く">${COV[b[0]]?`<img src="${COV[b[0]]}" alt="" loading="lazy">`:esc(b[2])}</button><div><h3></h3><p class="au"></p><p class="why"></p><div class="act"><button type="button" data-o>案内を見る</button><button type="button" data-m></button></div></div>`;
+  li.querySelector('h3').textContent=`『${b[2]}』`;li.querySelector('.au').textContent=`${b[3]}　／　${SH[b[1]][1]}の棚`;li.querySelector('.why').textContent=pk.why||'';
+  const mb=li.querySelector('[data-m]');const setM=()=>{const has=mineHas(b[0]);mb.textContent=has?'✓ 自分の本棚に入っています':'＋ 自分の本棚に入れる';mb.disabled=has||!addToMine};setM();
+  mb.onclick=async()=>{if(!addToMine)return;await addToMine({t:'lib',k:'m',n:b[0]},null);setM()};
+  li.querySelector('.conc-cv').onclick=li.querySelector('[data-o]').onclick=()=>open(b[0]);ol.append(li)});
+ out.append(ol);
+ const n=document.createElement('p');n.className='conc-note';n.textContent=isLocal?'※ この公開版では、言葉の近さで本を選ぶ簡易版のコンシェルジュです。':'※ Claudeが蔵書100冊の中から選んでいます。本の内容は、案内カードとnoteの記事で確かめてください。';out.append(n)}
+let busy=false;
+$('concf').addEventListener('submit',async e=>{e.preventDefault();const q=qEl.value.trim();if(!q){qEl.focus();return}if(busy)return;busy=true;btn.disabled=true;out.textContent='';
+ if(!SAMPLE){render(local(q),true);st.textContent='';busy=false;btn.disabled=false;return}
+ st.textContent='コンシェルジュが棚を見てまわっています…';
+ const prompt=`あなたは「小さなブランド図書館」の司書兼コンシェルジュです。館長はCBO（最高ブランド責任者）のチカイケ秀夫。蔵書は下の100冊だけで、9つの棚（抽象度の高い順：存在意義/哲学→ビジョン→売上・持続性→事業・ブランド→プロジェクト→日常活動→仕組み→チーム→テクノロジー）に並んでいます。
+
+相談者の課題：
+"""${q}"""
+
+蔵書（番号|書名|著者|棚|問い|キーワード）：
+${cat()}
+
+やること：
+- 相談者の課題に効く本を、蔵書の中から3〜5冊選ぶ。蔵書にない本は絶対に挙げない。
+- 読む順番に並べる（ふつうは抽象度の高い棚から具体へ）。違う棚から選び、視点が重ならないようにする。
+- 各冊に、なぜこの課題にこの本なのかを、相談者の言葉に触れながら日本語で2文以内（80字程度）で書く。本の内容は確かなことだけ書く。
+- intro は、課題をどう読み解いたかと選書の流れを日本語で2〜3文。です・ます調、やわらかく、断定しすぎない。
+
+出力はJSONのみ：{"intro":"…","picks":[{"n":番号,"why":"…"}]}`;
+ try{const r=await SAMPLE(prompt,{modelTier:'default'});let t=(r.text||'').trim();const m=t.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:t);
+  j.picks=(j.picks||[]).filter(p=>B[(+p.n)-1]).slice(0,5);if(!j.picks.length)throw{code:'empty'};st.textContent='';render(j,false)}
+ catch(err){if(err&&err.code==='not_granted'){SAMPLE=null}st.textContent=err&&err.code==='rate_limited'?'いま混み合っています。少し時間をおいてお試しください。下は簡易版の選書です。':'うまく選べなかったので、簡易版で選びました。';render(local(q),true)}
+ busy=false;btn.disabled=false});
+}
+
 }
 </script>
 </body>
