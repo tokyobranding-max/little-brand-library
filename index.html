@@ -26,10 +26,14 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:2px;text-decoration:none;font-weight:700;font-size:15px;background:var(--card);color:var(--ink);cursor:pointer}
 .btn.dark{background:var(--ink);color:var(--bg)}
 .btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8a7a55;outline-offset:2px}
+.nodb #mine,.nodb .myrow,.nodb a[href="#mine"],.nodb .cta2 .top{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<script>
+if(/(^|\.)github\.io$/.test(location.hostname)){document.documentElement.classList.add('nodb')}
+</script>
 
 <style>
 .nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
