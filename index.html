@@ -27,6 +27,12 @@ a{color:inherit}
 .btn.dark{background:var(--ink);color:var(--bg)}
 .btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8a7a55;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sidetools{margin:4px 0 6px}.sidetools .tools{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.side .seg{border-color:#efece5}.side .seg button{flex:1;justify-content:center;padding:0 6px;font-size:13px;min-height:38px;border-right-color:rgba(239,236,229,.35)}
+.side .seg button[aria-pressed=true]{background:#efece5;color:var(--wood)}
+.side #arrb{background:transparent;color:#efece5;border:1px solid #efece5;width:100%;justify-content:center;text-align:center}
+.side #arrb[aria-pressed=true]{background:#efece5;color:var(--wood)}
+.side .arrmsg{font-size:12.5px;line-height:1.7;color:#d9d3c8;margin:10px 0 0}.side .count{font-size:12px;color:#d9d3c8}
 </style>
 </head>
 <body>
@@ -170,6 +176,15 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null}})()}
 <div class="facts"><div><b>9</b>つの棚</div><div><b>27</b>冊の連載</div><div><b id="totb">100</b>冊の蔵書</div></div>
 <div class="cta2"><a class="top" href="#mine">自分の本棚をつくる</a><a class="ghostb" href="https://note.com/chikaike/m/mdfc695b5022e" target="_blank" rel="noopener">noteのマガジンへ</a></div>
 </div>
+<div class="sidetools">
+<h3>9つの棚</h3>
+<div class="tools">
+<div class="seg" role="group" aria-label="周で絞り込む"><button data-c="0" aria-pressed="true">すべて</button><button data-c="1" aria-pressed="false">1周目</button><button data-c="2" aria-pressed="false">2周目</button><button data-c="3" aria-pressed="false">3周目</button></div>
+<button class="btn" id="arrb" aria-pressed="false" hidden>本とPOPを並べ替える</button>
+<span class="count" id="cnt"></span>
+</div>
+<p class="arrmsg" id="arrmsg" role="status"></p>
+</div>
 <h3>本を探す</h3>
 <input id="q" type="search" placeholder="書名・著者・キーワード" aria-label="本を探す">
 <p class="sum" id="sum"></p>
@@ -183,14 +198,7 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null}})()}
 <button class="clr" id="clr">絞り込みをすべて解除</button>
 </aside>
 <div>
-<h2>9つの棚</h2>
-<div class="tools">
-<div class="seg" role="group" aria-label="周で絞り込む"><button data-c="0" aria-pressed="true">すべて</button><button data-c="1" aria-pressed="false">1周目</button><button data-c="2" aria-pressed="false">2周目</button><button data-c="3" aria-pressed="false">3周目</button></div>
-<button class="btn" id="arrb" aria-pressed="false" hidden>本とPOPを並べ替える</button>
-<span class="count" id="cnt"></span>
-</div>
 <p class="localnote">この公開版では、自分の本棚・POP・並べ替えは、このブラウザの中だけに保存されます。ほかの人には見えません。</p>
-<p class="arrmsg" id="arrmsg" role="status"></p>
 <div class="case"><div class="axis" aria-hidden="true">抽象<i></i>具体</div><div class="rows" id="rows"></div></div>
 <p class="note">本を押すと案内カードが開き、合わせて読みたい3冊も見られます。気になる本は、いちばん上の「あなたの本棚」へドラッグして自分の本棚に入れられます。</p>
 </div></div></div></section>
