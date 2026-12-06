@@ -517,8 +517,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .row>.pop{scroll-snap-align:start}
 #shdlg,#setdlg{border:0;border-radius:6px;padding:0;max-width:min(620px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #shdlg::backdrop,#setdlg::backdrop{background:rgba(20,16,12,.55)}
-.shp{padding:24px 26px}.shp h3{margin:0 0 6px;font-size:21px}.shs{margin:0 0 14px;font-size:14px;line-height:1.7;color:#555}
-.shu{display:flex;gap:8px}.shu input{flex:1;min-width:0;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font:13px/1.4 ui-monospace,monospace;background:#faf8f3}
+.shp{padding:24px 26px;max-height:92vh;overflow:auto;box-sizing:border-box}.shp h3{margin:0 0 6px;font-size:21px}.shs{margin:0 0 14px;font-size:14px;line-height:1.7;color:#555}
+.shi{background:#ece6da;border-radius:4px;aspect-ratio:1200/630;display:flex;align-items:center;justify-content:center;margin:0 0 10px;overflow:hidden}.shi img{width:100%;display:block}.shi img:not([src]){display:none}.shi p{font-size:13px;color:#6b6152}.shib{margin:0 0 14px}.shu{display:flex;gap:8px}.shu input{flex:1;min-width:0;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font:13px/1.4 ui-monospace,monospace;background:#faf8f3}
 .shb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.shm{font-size:13px;color:#6b6152;min-height:1em;margin:10px 0 0}
 .shf{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
 .shbtn{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);background:rgba(255,255,255,.55)}
@@ -848,27 +848,54 @@ ${cat()}
 
 /* ===== シェア ===== */
 {
+/* ===== シェア画像 ===== */
+const SERIF='"Shippori Mincho B1","Hiragino Mincho ProN","Noto Serif CJK JP",serif',SANS='"Noto Sans JP","Hiragino Sans","Noto Sans CJK JP",sans-serif';
+const loadImg=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
+function wrap(ctx,t,maxW,maxL){const out=[];let line='';for(const ch of t){if(ch==='\n'){out.push(line);line='';if(out.length===maxL)break;continue}if(ctx.measureText(line+ch).width>maxW){out.push(line);line=ch;if(out.length===maxL)break}else line+=ch}if(out.length<maxL&&line)out.push(line);if(out.length===maxL&&out.join('').length<t.length){let l=out[maxL-1];while(l&&ctx.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[maxL-1]=l+'…'}return out}
+async function makeImage(kind,head,sub,ns){try{await document.fonts.ready}catch(e){}
+ const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#f3eee4';x.fillRect(0,0,W,H);
+ x.fillStyle='#2a2018';x.fillRect(0,H-64,W,64);
+ x.fillStyle='#8a7d68';x.font=`700 17px ${SANS}`;x.fillText(kind,64,82);
+ const list=ns.filter(n=>B[n-1]).slice(0,kind==='BOOK'?1:5);const ims=await Promise.all(list.map(n=>loadImg(COV[n])));
+ const single=list.length===1;const textW=single?640:(list.length<=2?620:1072);
+ x.fillStyle='#2a2018';x.font=`800 ${single?50:46}px ${SERIF}`;const hl=wrap(x,head,textW,2);hl.forEach((l,i)=>x.fillText(l,64,150+i*(single?64:58)));
+ let y=150+hl.length*(single?64:58)+6;x.fillStyle='#5b4d3c';x.font=`500 22px ${SANS}`;wrap(x,sub,textW,single?6:(list.length<=2?4:1)).forEach((l,i)=>x.fillText(l,64,y+i*36));
+ const drawCover=(n,im,cx,cy,w,h)=>{x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=22;x.shadowOffsetX=5;x.shadowOffsetY=8;
+  if(im){const r=im.width/im.height,R=w/h;let sw=im.width,sh=im.height,sx=0,sy=0;if(r>R){sw=im.height*R;sx=(im.width-sw)/2}else{sh=im.width/R;sy=(im.height-sh)/2}x.drawImage(im,sx,sy,sw,sh,cx,cy,w,h)}
+  else{const b=B[n-1];x.fillStyle=tone(b[1]);x.fillRect(cx,cy,w,h);x.shadowColor='transparent';x.fillStyle=inkOn(b[1]);x.font=`800 ${Math.round(w/8)}px ${SERIF}`;wrap(x,b[2],w-24,5).forEach((l,i)=>x.fillText(l,cx+12,cy+40+i*w/7))}
+  x.restore()};
+ if(single){drawCover(list[0],ims[0],790,48,300,450)}
+ else if(list.length<=2){list.forEach((n,i)=>drawCover(n,ims[i],720+i*230,90,210,315))}
+ else{const w=170,h=255,gap=34,tot=list.length*w+(list.length-1)*gap,sx=(W-tot)/2;list.forEach((n,i)=>drawCover(n,ims[i],sx+i*(w+gap),H-64-h-36,w,h))}
+ x.fillStyle='#f3eee4';x.font=`800 24px ${SERIF}`;x.fillText('小さなブランド図書館',64,H-23);x.font=`500 18px ${SANS}`;x.fillStyle='#d9cdb6';const u='tokyobranding.org/little-brand-library';x.fillText(u,W-64-x.measureText(u).width,H-25);
+ return await new Promise(r=>c.toBlob(r,'image/png'))}
 const BASE='https://tokyobranding.org/little-brand-library/';
 const pairIdx=n=>{const p=B.find(x=>x[10]==='pair'&&x[11]===n);return p?p[0]:null};
 const itemOf=n=>{const b=B[n-1];return b[10]==='pair'?{t:'lib',k:'a',n:b[11]}:{t:'lib',k:'m',n}};
 const url=p=>BASE+'#'+new URLSearchParams(p).toString();
 const sd=document.createElement('dialog');sd.id='shdlg';sd.setAttribute('aria-label','シェア');
-sd.innerHTML=`<div class="shp"><h3 id="shh">シェアする</h3><p class="shs" id="shs"></p><div class="shu"><input id="shu" readonly aria-label="シェアするリンク"><button class="btn dark" id="shc">リンクをコピー</button></div><div class="shb"><a class="btn" id="shx" target="_blank" rel="noopener">Xでポスト</a><a class="btn" id="shf" target="_blank" rel="noopener">Facebook</a><a class="btn" id="shl" target="_blank" rel="noopener">LINE</a><button class="btn" id="shn" hidden>ほかのアプリで送る</button></div><p class="shm" id="shm" role="status"></p><div class="shf"><button class="btn" id="shclose">閉じる</button></div></div>`;
+sd.innerHTML=`<div class="shp"><h3 id="shh">シェアする</h3><p class="shs" id="shs"></p><div class="shi"><img id="shimg" alt="シェア用の画像"><p id="shiw">画像をつくっています…</p></div><div class="shb shib"><button class="btn dark" id="shis" disabled>画像を保存</button><button class="btn" id="shic" disabled>画像をコピー</button><button class="btn" id="shin" hidden>画像でシェア</button></div><div class="shu"><input id="shu" readonly aria-label="シェアするリンク"><button class="btn dark" id="shc">リンクをコピー</button></div><div class="shb"><a class="btn" id="shx" target="_blank" rel="noopener">Xでポスト</a><a class="btn" id="shf" target="_blank" rel="noopener">Facebook</a><a class="btn" id="shl" target="_blank" rel="noopener">LINE</a><button class="btn" id="shn" hidden>ほかのアプリで送る</button></div><p class="shm" id="shm" role="status"></p><div class="shf"><button class="btn" id="shclose">閉じる</button></div></div>`;
 document.body.append(sd);
 let CUR={u:'',t:''};
-function share(title,text,u){CUR={u,t:text};$('shh').textContent=title;$('shs').textContent=text;$('shu').value=u;$('shm').textContent='';
+let IMG=null,IMGURL='';
+function share(title,text,u,kind,head,sub,ns){CUR={u,t:text};IMG=null;if(IMGURL)URL.revokeObjectURL(IMGURL);$('shimg').removeAttribute('src');$('shiw').hidden=false;['shis','shic'].forEach(i=>$(i).disabled=true);$('shin').hidden=true;
+ makeImage(kind||'SHARE',head||title,sub||text,ns||[]).then(bl=>{if(!bl){$('shiw').textContent='画像をつくれませんでした。';return}IMG=bl;IMGURL=URL.createObjectURL(bl);$('shimg').src=IMGURL;$('shiw').hidden=true;['shis','shic'].forEach(i=>$(i).disabled=false);try{const f=new File([bl],'little-brand-library.png',{type:'image/png'});$('shin').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}}).catch(()=>{$('shiw').textContent='画像をつくれませんでした。'});$('shh').textContent=title;$('shs').textContent=text;$('shu').value=u;$('shm').textContent='';
  const tx=encodeURIComponent(text+'\n#小さなブランド図書館'),eu=encodeURIComponent(u);
  $('shx').href=`https://x.com/intent/post?text=${tx}&url=${eu}`;$('shf').href=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;$('shl').href=`https://social-plugins.line.me/lineit/share?url=${eu}`;
  $('shn').hidden=!navigator.share;if(!sd.open)sd.showModal();$('shu').select()}
 window.lblShare=share;
 $('shc').onclick=async()=>{try{await navigator.clipboard.writeText(CUR.u);$('shm').textContent='リンクをコピーしました。'}catch(e){$('shu').select();try{document.execCommand('copy');$('shm').textContent='リンクをコピーしました。'}catch(_){$('shm').textContent='リンクを選択しました。コピーして使ってください。'}}};
+$('shis').onclick=()=>{if(!IMG)return;const a=document.createElement('a');a.href=IMGURL;a.download='little-brand-library.png';document.body.append(a);a.click();a.remove();$('shm').textContent='画像を保存しました。'};
+$('shic').onclick=async()=>{if(!IMG)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':IMG})]);$('shm').textContent='画像をコピーしました。SNSの投稿欄に貼り付けられます。'}catch(e){$('shm').textContent='この環境では画像をコピーできません。「画像を保存」を使ってください。'}};
+$('shin').onclick=async()=>{if(!IMG)return;try{await navigator.share({files:[new File([IMG],'little-brand-library.png',{type:'image/png'})],text:CUR.t+'\n'+CUR.u})}catch(e){}};
 $('shn').onclick=async()=>{try{await navigator.share({title:'小さなブランド図書館',text:CUR.t,url:CUR.u})}catch(e){}};
 $('shclose').onclick=()=>sd.close();sd.addEventListener('click',e=>{if(e.target===sd)sd.close()});
 
-const shareBook=n=>{const b=B[n-1];share('この本をシェア',`『${b[2]}』${b[3]}｜${SH[b[1]][1]}の棚「${b[4]}」`,url({book:n}))};
-const shareShelf=r=>share('この棚をシェア',`${r+1}段目「${SH[r][1]}」──${SH[r][2]}`,url({shelf:r+1}));
+const shareBook=n=>{const b=B[n-1];share('この本をシェア',`『${b[2]}』${b[3]}｜${SH[b[1]][1]}の棚「${b[4]}」`,url({book:n}),'BOOK',`『${b[2]}』`,`${b[3]}\n${b[1]+1}段目「${SH[b[1]][1]}」の棚\n${b[4]}`,[n])};
+const shareShelf=r=>share('この棚をシェア',`${r+1}段目「${SH[r][1]}」──${SH[r][2]}`,url({shelf:r+1}),'SHELF '+(r+1),`${r+1}段目「${SH[r][1]}」`,SH[r][2],rowKeys(r).filter(k=>k[0]==='b').map(k=>+k.slice(1)));
 const shareSet=(ns,t)=>{ns=[...new Set(ns)].filter(n=>B[n-1]).slice(0,30);if(!ns.length){sToast('シェアできる本がありません');return}
- share('この組み合わせをシェア',`${t}（${ns.length}冊）：${ns.slice(0,4).map(n=>'『'+B[n-1][2]+'』').join('')}${ns.length>4?'ほか':''}`,url({set:ns.join('.'),t}))};
+ share('この組み合わせをシェア',`${t}（${ns.length}冊）：${ns.slice(0,4).map(n=>'『'+B[n-1][2]+'』').join('')}${ns.length>4?'ほか':''}`,url({set:ns.join('.'),t}),'COMBINATION',t,`${ns.length}冊の組み合わせ`,ns)};
 window.lblShareSet=shareSet;
 function sToast(m){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=m;el.classList.add('on');clearTimeout(sToast.t);sToast.t=setTimeout(()=>el.classList.remove('on'),2600)}
 
