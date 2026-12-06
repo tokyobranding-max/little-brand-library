@@ -50,7 +50,7 @@ a{color:inherit}
 .conc-it h3{margin:0 0 2px;font-size:16px}.conc-it .au{font-size:12.5px;color:#6b6152;margin:0 0 6px}
 .conc-it .why{margin:0 0 8px;font-size:14px;line-height:1.8}
 .conc-it .act{display:flex;gap:8px;flex-wrap:wrap}.conc-it .act button{all:unset;cursor:pointer;font-size:12.5px;padding:5px 12px;border:1px solid var(--ink);border-radius:3px}.conc-it .act button[disabled]{opacity:.5;cursor:default}
-.conc-note{font-size:12px;color:#8a7d68;margin:12px 0 0}
+.conc-sh{margin-top:10px}.conc-note{font-size:12px;color:#8a7d68;margin:12px 0 0}
 @media(max-width:600px){.conc{padding:18px 16px}.conc-it{grid-template-columns:22px 60px 1fr}.conc-cv{width:60px}}
 </style>
 </head>
@@ -515,6 +515,23 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 @media(max-width:1320px){.shelfband .lib{grid-template-columns:300px minmax(0,1fr)!important}.concol{grid-column:2;grid-row:1;position:static;max-height:none}.shelfband .lib>div{grid-column:2}.shelfband .lib>.side{grid-row:1/span 2}}
 @media(max-width:860px){.shelfband .lib{grid-template-columns:1fr!important}.concol,.shelfband .lib>div,.shelfband .lib>.side{grid-column:1;grid-row:auto}}
 .row>.pop{scroll-snap-align:start}
+#shdlg,#setdlg{border:0;border-radius:6px;padding:0;max-width:min(620px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#shdlg::backdrop,#setdlg::backdrop{background:rgba(20,16,12,.55)}
+.shp{padding:24px 26px}.shp h3{margin:0 0 6px;font-size:21px}.shs{margin:0 0 14px;font-size:14px;line-height:1.7;color:#555}
+.shu{display:flex;gap:8px}.shu input{flex:1;min-width:0;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font:13px/1.4 ui-monospace,monospace;background:#faf8f3}
+.shb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.shm{font-size:13px;color:#6b6152;min-height:1em;margin:10px 0 0}
+.shf{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.shbtn{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);background:rgba(255,255,255,.55)}
+.shbtn:hover{border-color:var(--ink)}.shbtn:focus-visible,.shlink:focus-visible{outline:3px solid #8a7a55}
+.sh header .shbtn{margin-left:auto}.sh header .shbtn+.addpop{margin-left:0}
+.shlink{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;margin-left:12px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.rec h4{display:flex;align-items:baseline;flex-wrap:wrap}
+.setg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin-top:6px;max-height:52vh;overflow:auto;padding:4px}
+.setb{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.4}
+.setb img,.setb .gcv{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:2px;box-shadow:2px 3px 8px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:11px;padding:4px;box-sizing:border-box;text-align:center}
+.setb small{color:#8a7d68}.setb:hover img{transform:translateY(-3px)}.setb img{transition:transform .2s}
+.sh.shhi{outline:3px solid #d4a24c;outline-offset:4px;transition:outline-color .6s}
+.sh>header{position:relative;z-index:3;pointer-events:none}.sh>header button,.sh>header a,.sh>header .mvb{pointer-events:auto}
 </style>
 <dialog id="popdlg" aria-label="棚のPOPを編集">
 <form id="popf">
@@ -725,7 +742,7 @@ ${mine?`<div class="mtool" id="mtool">${MSEL?'<span style="font-size:13px;font-w
 if(mine)renderPick()}
 function renderPick(){const q=($('mq')?.value||'').trim();const all=[];B.forEach(b=>{all.push({t:'lib',k:'m',n:b[0]});if(b[0]<=27)all.push({t:'lib',k:'a',n:b[0]})});
 const seen=new Set();$('mpick').innerHTML=all.filter(it=>{const[t,a]=libTitle(it);const key=t;if(seen.has(key))return false;seen.add(key);return !q||(t+' '+a).includes(q)}).slice(0,60).map(it=>{const[t]=libTitle(it);return `<button data-k="${it.k}" data-n="${it.n}" aria-label="『${esc(t)}』を本棚に置く"><img src="${libCov(it)}" alt="">${esc(t.length>14?t.slice(0,14)+'…':t)}</button>`}).join('')}
-const me=()=>SHELVES.find(x=>x.id===UID);let LOADED=false;
+const me=()=>SHELVES.find(x=>x.id===UID);window.lblMe=me;let LOADED=false;
 myRowHTML=()=>{const x=me();let body,head;
 if(x){const its=x.cells.flatMap((c,ci)=>c.map((it,i)=>({it,ci,i})));head=`<h3><small>最上段</small>${esc(x.name)}</h3><p>下の棚の本をドラッグして、ここに足せます</p><button class="mygo" data-my="edit">本棚を編集する</button>`;
 body=its.length?its.slice(0,14).map(({it,ci,i})=>itemHTML(it,ci,i).replace(' data-sel="1"','').replace('class="mi','data-my="item" class="mi')).join(''):`<button class="mycta" data-my="edit">まだ本がありません<small>下の棚の本をここへドラッグするか、押して本を選んでください</small></button>`}
@@ -803,7 +820,7 @@ function render(r,isLocal){out.textContent='';
   mb.onclick=async()=>{if(!addToMine)return;await addToMine({t:'lib',k:'m',n:b[0]},null);setM()};
   li.querySelector('.conc-cv').onclick=li.querySelector('[data-o]').onclick=()=>open(b[0]);ol.append(li)});
  out.append(ol);
- const n=document.createElement('p');n.className='conc-note';n.textContent=isLocal?'※ この公開版では、言葉の近さで本を選ぶ簡易版のコンシェルジュです。':'※ Claudeが蔵書100冊の中から選んでいます。本の内容は、案内カードとnoteの記事で確かめてください。';out.append(n)}
+ const n=document.createElement('p');n.className='conc-note';n.textContent=isLocal?'※ この公開版では、言葉の近さで本を選ぶ簡易版のコンシェルジュです。':'※ Claudeが蔵書100冊の中から選んでいます。本の内容は、案内カードとnoteの記事で確かめてください。';out.append(n);const sb=document.createElement('button');sb.type='button';sb.className='shbtn conc-sh';sb.textContent='↗ この選書をシェア';sb.onclick=()=>window.lblShareSet&&window.lblShareSet((r.picks||[]).map(p=>+p.n),'「'+(qEl.value.trim().slice(0,40))+'」への選書');out.append(sb)}
 let busy=false;
 $('concf').addEventListener('submit',async e=>{e.preventDefault();const q=qEl.value.trim();if(!q){qEl.focus();return}if(busy)return;busy=true;btn.disabled=true;out.textContent='';
  if(!SAMPLE){render(local(q),true);st.textContent='';busy=false;btn.disabled=false;return}
@@ -827,6 +844,65 @@ ${cat()}
   j.picks=(j.picks||[]).filter(p=>B[(+p.n)-1]).slice(0,5);if(!j.picks.length)throw{code:'empty'};st.textContent='';render(j,false)}
  catch(err){if(err&&err.code==='not_granted'){SAMPLE=null}st.textContent=err&&err.code==='rate_limited'?'いま混み合っています。少し時間をおいてお試しください。下は簡易版の選書です。':'うまく選べなかったので、簡易版で選びました。';render(local(q),true)}
  busy=false;btn.disabled=false});
+}
+
+/* ===== シェア ===== */
+{
+const BASE='https://tokyobranding.org/little-brand-library/';
+const pairIdx=n=>{const p=B.find(x=>x[10]==='pair'&&x[11]===n);return p?p[0]:null};
+const itemOf=n=>{const b=B[n-1];return b[10]==='pair'?{t:'lib',k:'a',n:b[11]}:{t:'lib',k:'m',n}};
+const url=p=>BASE+'#'+new URLSearchParams(p).toString();
+const sd=document.createElement('dialog');sd.id='shdlg';sd.setAttribute('aria-label','シェア');
+sd.innerHTML=`<div class="shp"><h3 id="shh">シェアする</h3><p class="shs" id="shs"></p><div class="shu"><input id="shu" readonly aria-label="シェアするリンク"><button class="btn dark" id="shc">リンクをコピー</button></div><div class="shb"><a class="btn" id="shx" target="_blank" rel="noopener">Xでポスト</a><a class="btn" id="shf" target="_blank" rel="noopener">Facebook</a><a class="btn" id="shl" target="_blank" rel="noopener">LINE</a><button class="btn" id="shn" hidden>ほかのアプリで送る</button></div><p class="shm" id="shm" role="status"></p><div class="shf"><button class="btn" id="shclose">閉じる</button></div></div>`;
+document.body.append(sd);
+let CUR={u:'',t:''};
+function share(title,text,u){CUR={u,t:text};$('shh').textContent=title;$('shs').textContent=text;$('shu').value=u;$('shm').textContent='';
+ const tx=encodeURIComponent(text+'\n#小さなブランド図書館'),eu=encodeURIComponent(u);
+ $('shx').href=`https://x.com/intent/post?text=${tx}&url=${eu}`;$('shf').href=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;$('shl').href=`https://social-plugins.line.me/lineit/share?url=${eu}`;
+ $('shn').hidden=!navigator.share;if(!sd.open)sd.showModal();$('shu').select()}
+window.lblShare=share;
+$('shc').onclick=async()=>{try{await navigator.clipboard.writeText(CUR.u);$('shm').textContent='リンクをコピーしました。'}catch(e){$('shu').select();try{document.execCommand('copy');$('shm').textContent='リンクをコピーしました。'}catch(_){$('shm').textContent='リンクを選択しました。コピーして使ってください。'}}};
+$('shn').onclick=async()=>{try{await navigator.share({title:'小さなブランド図書館',text:CUR.t,url:CUR.u})}catch(e){}};
+$('shclose').onclick=()=>sd.close();sd.addEventListener('click',e=>{if(e.target===sd)sd.close()});
+
+const shareBook=n=>{const b=B[n-1];share('この本をシェア',`『${b[2]}』${b[3]}｜${SH[b[1]][1]}の棚「${b[4]}」`,url({book:n}))};
+const shareShelf=r=>share('この棚をシェア',`${r+1}段目「${SH[r][1]}」──${SH[r][2]}`,url({shelf:r+1}));
+const shareSet=(ns,t)=>{ns=[...new Set(ns)].filter(n=>B[n-1]).slice(0,30);if(!ns.length){sToast('シェアできる本がありません');return}
+ share('この組み合わせをシェア',`${t}（${ns.length}冊）：${ns.slice(0,4).map(n=>'『'+B[n-1][2]+'』').join('')}${ns.length>4?'ほか':''}`,url({set:ns.join('.'),t}))};
+window.lblShareSet=shareSet;
+function sToast(m){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=m;el.classList.add('on');clearTimeout(sToast.t);sToast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+
+/* 本の案内：シェアボタン */
+const addShareBtns=()=>{const cta=dd.querySelector('.cta');if(cta&&!cta.querySelector('[data-shb]')){const b1=document.createElement('button');b1.className='btn';b1.dataset.shb=cur;b1.textContent='↗ この本をシェア';cta.append(b1)}
+ const rec=dd.querySelector('.rec h4');if(rec&&!dd.querySelector('[data-shset]')){const b2=document.createElement('button');b2.className='shlink';b2.dataset.shset='1';b2.textContent='↗ この組み合わせをシェア';rec.append(b2)}};
+new MutationObserver(addShareBtns).observe(dd,{childList:true});
+dd.addEventListener('click',e=>{const a=e.target.closest('[data-shb]');if(a){shareBook(+a.dataset.shb);return}
+ if(e.target.closest('[data-shset]')){const b=B[cur-1];const ns=[cur];dd.querySelectorAll('.rec [data-go]').forEach(x=>ns.push(+x.dataset.go));if(b[0]<=27){const p=pairIdx(b[0]);if(p)ns.splice(1,0,p)}shareSet(ns,`『${b[2]}』と合わせて読む`)}});
+
+/* 棚の見出し・わたしの本棚：シェアボタン */
+const decorate=()=>{document.querySelectorAll('.rows .sh[data-r] > header').forEach(h=>{if(h.querySelector('.shbtn'))return;const r=+h.parentElement.dataset.r;const bt=document.createElement('button');bt.className='shbtn';bt.dataset.shr=r;bt.textContent='↗ シェア';bt.setAttribute('aria-label',`${r+1}段目「${SH[r][1]}」をシェア`);const ap=h.querySelector('.addpop');ap?ap.before(bt):h.append(bt)});
+ const mh=document.querySelector('.rows .myrow > header');if(mh&&!mh.querySelector('.shbtn')&&mh.querySelector('[data-my="edit"]')){const bt=document.createElement('button');bt.className='shbtn';bt.dataset.shmine='1';bt.textContent='↗ 本棚をシェア';mh.querySelector('[data-my="edit"]').before(bt)}};
+new MutationObserver(decorate).observe(rows,{childList:true});decorate();
+rows.addEventListener('click',e=>{const s=e.target.closest('[data-shr]');if(s){e.stopPropagation();shareShelf(+s.dataset.shr);return}
+ if(e.target.closest('[data-shmine]')){e.stopPropagation();const x=window.lblMe?window.lblMe():null;if(!x)return;const ns=x.cells.flat().filter(it=>it.t==='lib').map(it=>it.k==='m'?it.n:pairIdx(it.n)).filter(Boolean);shareSet(ns,x.name||'わたしの本棚')}},true);
+
+/* 共有された組み合わせを見る */
+const vd=document.createElement('dialog');vd.id='setdlg';vd.setAttribute('aria-label','共有された本の組み合わせ');document.body.append(vd);
+function showSet(ns,t){ns=ns.filter(n=>B[n-1]);if(!ns.length)return;
+ vd.innerHTML=`<div class="shp"><p class="conc-k">SHARED SHELF</p><h3></h3><p class="shs">${ns.length}冊の組み合わせが共有されました。表紙を押すと、本の案内が開きます。</p><div class="setg"></div><div class="shf"><button class="btn dark" id="setadd">＋ まとめて自分の本棚に入れる</button><button class="btn" id="setsh">↗ シェア</button><button class="btn" id="setcl">閉じる</button></div><p class="shm" id="setm" role="status"></p></div>`;
+ vd.querySelector('h3').textContent=t||'共有された本の組み合わせ';
+ const g=vd.querySelector('.setg');ns.forEach(n=>{const b=B[n-1];const bt=document.createElement('button');bt.type='button';bt.className='setb';bt.innerHTML=COV[n]?`<img src="${COV[n]}" alt="">`:`<span class="gcv" style="background:${tone(b[1])};color:${inkOn(b[1])}">${esc(b[2])}</span>`;const cap=document.createElement('span');cap.textContent=`『${b[2]}』`;const sm=document.createElement('small');sm.textContent=SH[b[1]][1];bt.append(cap,sm);bt.onclick=()=>{vd.close();open(n);if(!dlg.open)dlg.showModal()};g.append(bt)});
+ vd.querySelector('#setadd').onclick=()=>{if(!addToMine){vd.querySelector('#setm').textContent='この表示では本棚を使えません。';return}let k=0;ns.forEach(n=>{const b=B[n-1];if(b[10]!=='pair'&&mineHas(n))return;addToMine(itemOf(n),null);k++});vd.querySelector('#setm').textContent=k?`${k}冊を自分の本棚に入れました。`:'すべて本棚に入っています。';setTimeout(()=>{try{draw();filt()}catch(e){}},50)};
+ vd.querySelector('#setsh').onclick=()=>{vd.close();shareSet(ns,t||'共有された本の組み合わせ')};
+ vd.querySelector('#setcl').onclick=()=>vd.close();vd.addEventListener('click',e=>{if(e.target===vd)vd.close()});
+ vd.showModal()}
+window.lblShowSet=showSet;
+function route(){const h=new URLSearchParams(location.hash.slice(1));
+ if(h.get('book')){const n=+h.get('book');if(B[n-1]){open(n);if(!dlg.open)dlg.showModal()}}
+ else if(h.get('shelf')){const r=+h.get('shelf')-1;const el=document.querySelector(`.rows .sh[data-r="${r}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('shhi');setTimeout(()=>el.classList.remove('shhi'),2600)}}
+ else if(h.get('set')){showSet(h.get('set').split('.').map(Number),(h.get('t')||'').slice(0,60))}}
+if(location.hash.length>2)setTimeout(route,700);
+addEventListener('hashchange',route);
 }
 
 }
