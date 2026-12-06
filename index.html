@@ -886,7 +886,7 @@ function share(title,text,u,kind,head,sub,ns){CUR={u,t:text};IMG=null;if(IMGURL)
  $('shn').hidden=!navigator.share;if(!sd.open)sd.showModal();$('shu').select()}
 window.lblShare=share;
 $('shc').onclick=async()=>{try{await navigator.clipboard.writeText(CUR.u);$('shm').textContent='リンクをコピーしました。'}catch(e){$('shu').select();try{document.execCommand('copy');$('shm').textContent='リンクをコピーしました。'}catch(_){$('shm').textContent='リンクを選択しました。コピーして使ってください。'}}};
-$('shis').onclick=()=>{if(!IMG)return;const a=document.createElement('a');a.href=IMGURL;a.download='little-brand-library.png';document.body.append(a);a.click();a.remove();$('shm').textContent='画像を保存しました。'};
+$('shis').onclick=async()=>{if(!IMG)return;let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}if(dl&&dl.save){try{await dl.save({filename:'little-brand-library.png',data:IMG});$('shm').textContent='画像を保存しました。'}catch(e){$('shm').textContent='保存されませんでした。'}return}const a=document.createElement('a');a.href=IMGURL;a.download='little-brand-library.png';document.body.append(a);a.click();a.remove();$('shm').textContent='画像を保存しました。'};
 $('shic').onclick=async()=>{if(!IMG)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':IMG})]);$('shm').textContent='画像をコピーしました。SNSの投稿欄に貼り付けられます。'}catch(e){$('shm').textContent='この環境では画像をコピーできません。「画像を保存」を使ってください。'}};
 $('shin').onclick=async()=>{if(!IMG)return;try{await navigator.share({files:[new File([IMG],'little-brand-library.png',{type:'image/png'})],text:CUR.t+'\n'+CUR.u})}catch(e){}};
 $('shn').onclick=async()=>{try{await navigator.share({title:'小さなブランド図書館',text:CUR.t,url:CUR.u})}catch(e){}};
