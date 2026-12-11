@@ -456,7 +456,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .slot:hover .det,.det:focus-visible{opacity:1}.det:focus-visible{outline:3px solid #e8d5ae}
 .row .bk.sp~.det{bottom:44px;padding:6px 8px}
 @media (hover:none){.det{opacity:.9}}
-.myrow{background:#efe4cf}
+.myrow .myw{position:relative;display:inline-flex;flex:none} .myx{all:unset;box-sizing:border-box;position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#2a2018;color:#fbf6ec;border:2px solid #fbf6ec;font:700 15px/1 "Noto Sans JP",sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s,transform .15s;box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:2} .myw:hover .myx,.myw:focus-within .myx{opacity:1} .myx:hover{transform:scale(1.12);background:#7a3b2e} .myx:focus-visible{opacity:1;outline:3px solid #8a7a55} @media (hover:none){.myx{opacity:.9}} .myrow{background:#efe4cf}
 .myrow .row{min-height:150px;align-items:flex-end}
 .mycta{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:150px;margin-bottom:0;border:2px dashed #a8875a;border-radius:4px;color:#5a4630;font-weight:800;font-size:18px;font-family:"Shippori Mincho B1",serif;background:rgba(255,255,255,.35)}
 .mycta small{font:400 12.5px "Noto Sans JP",sans-serif;color:#7a6a55}
@@ -756,14 +756,14 @@ const seen=new Set();$('mpick').innerHTML=all.filter(it=>{const[t,a]=libTitle(it
 const me=()=>SHELVES.find(x=>x.id===UID);window.lblMe=me;let LOADED=false;
 myRowHTML=()=>{const x=me();let body,head;
 if(x){const its=x.cells.flatMap((c,ci)=>c.map((it,i)=>({it,ci,i})));head=`<h3><small>最上段</small>${esc(x.name)}</h3><p>下の棚の本をドラッグして、ここに足せます</p><button class="mygo" data-my="edit">本棚を編集する</button>`;
-body=its.length?its.slice(0,14).map(({it,ci,i})=>itemHTML(it,ci,i).replace(' data-sel="1"','').replace('class="mi','data-my="item" class="mi')).join(''):`<button class="mycta" data-my="edit">まだ本がありません<small>下の棚の本をここへドラッグするか、押して本を選んでください</small></button>`}
+body=its.length?its.slice(0,14).map(({it,ci,i})=>`<span class="myw">${itemHTML(it,ci,i).replace(' data-sel="1"','').replace('class="mi','data-my="item" class="mi')}<button class="myx" type="button" data-my="del" data-c="${ci}" data-i="${i}" aria-label="この本を本棚から外す" title="本棚から外す">×</button></span>`).join(''):`<button class="mycta" data-my="edit">まだ本がありません<small>下の棚の本をここへドラッグするか、押して本を選んでください</small></button>`}
 else{head=`<h3><small>最上段</small>あなたの本棚</h3><p>下の棚から本をドラッグしてここに落とすと、自分の本棚ができます</p>`;
 body=MDB&&UID?`<button class="mycta" data-my="new">＋ 自分の本棚をつくる<small>下の棚の本を、ここへドラッグ＆ドロップしても始められます</small></button>`:`<div class="mycta" style="cursor:default">＋ 自分の本棚をつくる<small>${MDB===null&&LOADED?'claude.ai にサインインすると、自分の本棚をつくれます':'読み込んでいます…'}</small></div>`}
 return `<div class="sh myrow"><header>${head}</header><div class="row myr">${body}</div><div class="plank"></div></div>`};
 rows.addEventListener('click',e=>{const m=e.target.closest('[data-my]');if(!m)return;e.stopImmediatePropagation();e.preventDefault();
 if(m.dataset.my==='new'){$('mnew').click();document.getElementById('mine').scrollIntoView({behavior:'smooth'});return}
 if(m.dataset.my==='edit'){CUR=UID;EDIT=true;MSEL=null;renderList();renderShelf();document.getElementById('mine').scrollIntoView({behavior:'smooth'});return}
-if(m.dataset.my==='item'){const x=me();const it=x.cells[+m.dataset.c][+m.dataset.i];if(it&&it.t==='lib'&&it.k==='m')open(it.n)}},true);
+if(m.dataset.my==='del'){const x=me();if(!x)return;const c=+m.dataset.c,i=+m.dataset.i;if(!x.cells[c]||!x.cells[c][i])return;x.cells[c].splice(i,1);MSEL=null;renderShelf();persist();draw();filt();return} if(m.dataset.my==='item'){const x=me();const it=x.cells[+m.dataset.c][+m.dataset.i];if(it&&it.t==='lib'&&it.k==='m')open(it.n)}},true);
 const redrawLib=()=>{if(!DG){draw();filt()}};
 
 function persist(){const x=me();if(!x||!MDB)return;renderList();clearTimeout(saveM);saveM=setTimeout(async()=>{try{await MDB.doc('shelves/'+UID).set({name:x.name,cells:x.cells.map(c=>({items:c})),updated:Date.now()});const m=$('mmsg');m&&(m.textContent='')}catch(e){const m=$('mmsg');m&&(m.textContent=e&&e.code==='invalid_argument'?'この共有のしかたでは本棚を保存できません（閲覧のみの方は保存できません）。':'保存できませんでした。少し待って、もう一度お試しください。')}},500)}
