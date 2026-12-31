@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系譜の本棚｜小さなブランド図書館</title>
+<meta name="claude:search" content="ブランドにまつわる本の系譜を、刊行年と9つの棚の上に描いたネットワーク図。白地に黒い点と細い線、本の表紙で、本どうしの参照・影響・論点・アワセヨミのつながりを示す。ガラスのような半透明のパネルで、本を押すと上流と下流の本、原著と邦訳の年、時代背景が見られ、系譜の道を自動でたどることもできる。読書マップ、引用ネットワーク、年表。">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#666;--soft:#999;--bg:#fff;
+  --e-out:cubic-bezier(.16,1,.3,1);--e-io:cubic-bezier(.65,0,.35,1);
+  --glass:rgba(255,255,255,.58);--glass-b:rgba(255,255,255,.75);
+  --shadow:0 12px 40px rgba(17,17,17,.12),0 2px 6px rgba(17,17,17,.06)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ガラス（Liquid Glassの考え方：ぼかし＋彩度＋縁の光＋わずかな屈折） */
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(185%);backdrop-filter:blur(18px) saturate(185%);border:1px solid var(--glass-b);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.04)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.35));mix-blend-mode:soft-light}
+@supports (backdrop-filter:url(#lg)){.glass.refract{backdrop-filter:url(#lg) blur(14px) saturate(185%)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008 .012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<style>
+#wrap{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;cursor:grab;scrollbar-width:none}
+#wrap::-webkit-scrollbar{display:none}
+#wrap.drag{cursor:grabbing}
+svg#map{display:block}
+.top{position:fixed;left:16px;top:16px;z-index:6;border-radius:20px;padding:16px 20px 14px;max-width:min(520px,calc(100vw - 32px))}
+.top small{display:block;font-size:11px;color:var(--mid);letter-spacing:.06em}
+.top h1{margin:4px 0 2px;font-size:26px;letter-spacing:.04em;line-height:1.15;font-weight:800}
+.top h1 .ch{display:inline-block;will-change:transform,filter,opacity}
+.top p{margin:4px 0 0;font-size:12.5px;color:var(--mid)}
+.stats{display:flex;gap:18px;margin-top:10px}
+.stat{font-size:11px;color:var(--mid);line-height:1.2}
+.stat b{display:block;font-size:20px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+number-flow{--number-flow-char-height:1em}
+</style>
+<header class="top glass">
+  <small>小さなブランド図書館｜もうひとつの本棚</small>
+  <h1 id="ttl">系譜の本棚</h1>
+  <p class="shiny">本は、ほかの本の上に立っている。</p>
+  <div class="stats" aria-label="この地図の数字">
+    <div class="stat"><b><span class="nf" data-v="0" id="stBooks">0</span></b>冊の本</div>
+    <div class="stat"><b><span class="nf" data-v="0" id="stLinks">0</span></b>本のつながり</div>
+    <div class="stat"><b><span class="nf" data-v="0" id="stYears">0</span></b>年の幅</div>
+  </div>
+</header>
+
+<style>
+.tools{position:fixed;left:16px;bottom:16px;z-index:6;border-radius:18px;padding:12px 14px;display:grid;gap:8px;font-size:12px}
+.tools .h{font-size:11px;color:var(--mid);letter-spacing:.06em}
+.sw{display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px 0;cursor:pointer;text-align:left}
+.sw .tr{width:30px;height:18px;border-radius:9px;background:#d4d4d4;position:relative;flex:none;transition:background .4s var(--e-out)}
+.sw .kn{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .45s var(--e-out)}
+.sw[aria-checked="true"] .tr{background:#111}
+.sw[aria-checked="true"] .kn{transform:translateX(12px)}
+.sw .ln{width:22px;flex:none}
+.sw:focus-visible{outline:2px solid #111;outline-offset:3px;border-radius:6px}
+.zoom{position:fixed;left:16px;top:192px;z-index:6;border-radius:16px;padding:6px;display:flex;gap:4px}
+.zoom button{width:38px;height:38px;border:0;border-radius:11px;background:rgba(255,255,255,.6);font-size:18px;cursor:pointer;transition:background .3s var(--e-out)}
+.zoom button:hover{background:#fff}
+</style>
+<div class="tools glass" id="tools">
+  <div class="h">線</div>
+  <button class="sw" role="switch" aria-checked="true" data-e="ref"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#222" stroke-width="1.4"/></svg>本の中で参照</button>
+  <button class="sw" role="switch" aria-checked="true" data-e="infl"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#555" stroke-dasharray="5 4"/></svg>影響（解釈）</button>
+  <button class="sw" role="switch" aria-checked="true" data-e="ronten"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#333" stroke-dasharray="1.5 3" stroke-width="1.4" stroke-linecap="round"/></svg>論点（真逆の立場）</button>
+  <button class="sw" role="switch" aria-checked="true" data-e="awase"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#aaa"/></svg>アワセヨミ</button>
+  <div class="h" style="margin-top:4px">表示</div>
+  <button class="sw" role="switch" aria-checked="false" id="allLabels"><span class="tr"><span class="kn"></span></span>すべての書名</button>
+</div>
+<div class="zoom glass" aria-label="ズーム"><button id="zi" aria-label="拡大">＋</button><button id="zo" aria-label="縮小">−</button><button id="zf" aria-label="全体を見る" style="font-size:13px">⤢</button></div>
+
+<style>
+.dock{position:fixed;left:252px;bottom:16px;z-index:7;border-radius:999px;padding:6px;display:flex;gap:4px;max-width:calc(100vw - 252px - 420px);overflow-x:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock .lbl{flex:none;font-size:11px;color:var(--mid);padding:0 8px 0 10px;align-self:center;white-space:nowrap}
+.chip{flex:none;position:relative;overflow:hidden;font-size:12.5px;border:0;background:transparent;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;transition:color .35s var(--e-out)}
+.chip .bg{position:absolute;inset:0;border-radius:inherit;background:#111;transform:scale(.6);opacity:0;transition:transform .5s var(--e-out),opacity .35s var(--e-out);z-index:-1}
+.chip{isolation:isolate}
+.chip:hover{background:rgba(255,255,255,.7)}
+.chip[aria-pressed="true"]{color:#fff}
+.chip[aria-pressed="true"] .bg{transform:none;opacity:1}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);pointer-events:none;animation:rip .7s var(--e-out) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+</style>
+<nav class="dock glass refract" id="dock" aria-label="系譜の道"><span class="lbl">系譜の道</span></nav>
+
+<style>
+#tip{position:fixed;z-index:9;pointer-events:none;border-radius:12px;padding:8px 11px;font-size:12px;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .25s var(--e-out),transform .35s var(--e-out);max-width:260px}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-size:12.5px}
+#tip span{color:var(--mid);font-size:11px}
+</style>
+<div id="tip" class="glass" role="status" aria-live="polite"></div>
+
+<style>
+aside.glass{position:fixed;right:16px;top:16px;bottom:16px;width:372px;z-index:8;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .7s var(--e-out)}
+aside.glass.open{transform:none}
+.pbar{height:3px;background:rgba(0,0,0,.06);position:relative;overflow:hidden;flex:none;opacity:0;transition:opacity .3s}
+.pbar.on{opacity:1}
+.pbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#111,#555,#111);background-size:200% 100%;animation:sheen 1.6s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+.scroller{overflow:auto;flex:1;scrollbar-width:thin}
+.pane{padding:22px 22px 40px}
+.close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.7);font-size:18px;color:var(--mid);cursor:pointer;z-index:2}
+.kick{font-size:11px;letter-spacing:.06em;color:var(--mid)}
+.pane h2{font-size:19px;margin:0 0 4px;line-height:1.45}
+.au{font-size:13px;color:var(--mid)}
+.hd{display:flex;gap:16px;align-items:flex-start;margin-top:10px}
+.cov{width:104px;flex:none;border-radius:3px;box-shadow:0 10px 24px rgba(0,0,0,.22),0 2px 4px rgba(0,0,0,.12);display:block;transform-origin:left center}
+.cov.none{height:150px;background:rgba(0,0,0,.06);color:#999;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:none}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:12.5px;margin:18px 0}
+dt{color:var(--mid)}dd{margin:0}
+.lag{display:flex;align-items:baseline;gap:4px;margin-top:3px;font-size:11px;color:var(--mid)}
+.lag b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctx{font-size:13px;line-height:1.85;border-left:2px solid var(--ink);padding-left:12px;margin:14px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:12px;border:0;font-size:12.5px;cursor:pointer;text-decoration:none;transition:transform .35s var(--e-out),box-shadow .35s var(--e-out),background .3s}
+.btn.pri{background:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(0,0,0,.26)}
+.btn.sec{background:rgba(255,255,255,.75);color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.btn.sec:hover{background:#fff}
+.btn svg{width:15px;height:15px}
+.cp .ic{position:relative;width:15px;height:15px}
+.cp .ic svg{position:absolute;inset:0;transition:transform .45s var(--e-out),opacity .3s}
+.cp .ok{transform:scale(.3) rotate(-30deg);opacity:0}
+.cp.done .ok{transform:none;opacity:1}.cp.done .cpy{transform:scale(.3) rotate(30deg);opacity:0}
+h3{font-size:11.5px;letter-spacing:.06em;color:var(--mid);margin:22px 0 6px;font-weight:600;display:flex;align-items:center;gap:6px}
+h3 .c{font-variant-numeric:tabular-nums;color:var(--ink)}
+.rel{list-style:none;margin:0;padding:0}
+.rel li{padding:9px 8px;margin:0 -8px;border-radius:12px;font-size:13px;cursor:pointer;display:flex;gap:10px;align-items:center;transition:background .3s var(--e-out),transform .35s var(--e-out)}
+.rel li:hover{background:rgba(255,255,255,.75);transform:translateX(2px)}
+.rel .y{font-variant-numeric:tabular-nums;color:var(--mid);font-size:11px;min-width:42px}
+.rel .tx{flex:1}
+.tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.tag{font-size:10px;border:1px solid rgba(0,0,0,.18);border-radius:5px;padding:0 5px;color:var(--mid);white-space:nowrap}
+.th{width:24px;height:35px;object-fit:cover;flex:none;border-radius:2px;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.th.none{display:inline-block;background:rgba(0,0,0,.07);box-shadow:none}
+.intro p{font-size:13px;line-height:1.9}
+.intro .note{font-size:11.5px;color:var(--mid);line-height:1.8}
+.play{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.step{font-size:12px;color:var(--mid);font-variant-numeric:tabular-nums}
+.rel li.cur{background:#111;color:#fff}.rel li.cur .y,.rel li.cur small{color:#ccc}
+@media (max-width:820px){
+  .top{left:10px;top:10px;right:10px;padding:12px 14px;border-radius:16px}
+  .top h1{font-size:21px}
+  .top p{display:none}
+  .stats{gap:14px;margin-top:6px}.stat b{font-size:16px}
+  .tools{display:none}
+  .zoom{left:auto;right:10px;top:150px;flex-direction:column}
+  .dock{left:10px;right:10px;bottom:10px;max-width:none}
+  aside.glass{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:62vh;transform:translateY(calc(100% + 20px))}
+  aside.glass.open{transform:none}
+}
+</style>
+<div id="wrap"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本の系譜マップ"></svg></div>
+<aside id="side" class="glass" aria-label="本の案内"><div class="pbar" id="pbar"><i></i></div><button class="close" id="close" aria-label="閉じる">×</button><div class="scroller" id="scroller"><div class="pane" id="pane"></div></div></aside>
+<style>
+.nlabel{font-size:11px;fill:var(--ink);pointer-events:none;transition:opacity .55s var(--e-out)}
+.nlabel.sub{fill:var(--mid);font-size:10px}
+.nlabel.ser{font-weight:700;font-size:11.5px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.node{cursor:pointer;transition:opacity .55s var(--e-out);outline:none}
+.node .in{transform-box:fill-box;transform-origin:center}
+.node:focus-visible .in{outline:2px solid #111}
+.edge{fill:none;stroke:#888;stroke-width:.85;opacity:.7;transition:opacity .6s var(--e-out),stroke .6s var(--e-out),stroke-width .6s var(--e-out);animation:edgeIn 1.6s var(--e-out) .3s backwards}
+@keyframes edgeIn{from{opacity:0}}
+.edge.hide{opacity:0!important;pointer-events:none}
+.edge.ref{stroke:#222;stroke-width:1.1;opacity:.75}
+.edge.infl{stroke-dasharray:5 4;stroke:#555}
+.edge.ronten{stroke-dasharray:1.5 3;stroke:#333;stroke-width:1.1;stroke-linecap:round}
+.edge.awase{stroke:#aaa;stroke-width:.7}
+.dim .edge{opacity:.05}
+.dim .node{opacity:.14}
+.dim .nlabel{opacity:.12}
+.dim .node.on,.dim .nlabel.on{opacity:1}
+.dim .edge.on{opacity:.95;stroke:#000;stroke-width:1.4}
+.pathline{fill:none;stroke:#000;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.ring{transform-box:fill-box;transform-origin:center;pointer-events:none;transition:opacity .4s}
+.ring.pulse{animation:pulse 2s var(--e-out) infinite}
+@keyframes pulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.myline{fill:none;stroke:#111;stroke-width:2.2;stroke-linecap:round}
+.mynum circle{fill:#111}.mynum text{fill:#fff;font-size:10px;font-weight:700}
+.mynum{transform-box:fill-box;transform-origin:center}
+/* React Bits「ShinyText」：文字の上を光が流れる */
+.shiny{background:linear-gradient(110deg,#777 40%,#111 50%,#777 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shine 4.5s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+/* Magic UI「ShimmerButton」：ボタンのふちを光がまわる */
+.shimmer{isolation:isolate}
+.shimmer .sh{position:absolute;inset:-60%;z-index:-1;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,255,255,.75) 330deg,transparent 360deg);animation:spin 2.6s linear infinite}
+.shimmer::after{content:"";position:absolute;inset:1.5px;border-radius:10.5px;background:#111;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Magic UI「BorderBeam」：道をたどる間、パネルの縁を光が走る */
+aside.glass.beam::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a,0deg),transparent 0 290deg,#111 330deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 3s linear infinite;pointer-events:none}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes beam{to{--a:360deg}}
+/* 系譜の道（Liquid Glass React の中身） */
+.dock2{display:flex;gap:4px;align-items:center;max-width:min(760px,calc(100vw - 680px));overflow-x:auto;scrollbar-width:none;color:#111}
+.dock2::-webkit-scrollbar{display:none}
+.dock2 .lbl{flex:none;font-size:11px;color:#666;padding:0 8px 0 10px}
+.chip2{flex:none;position:relative;overflow:hidden;isolation:isolate;font-size:12.5px;border:0;background:transparent;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;color:#111;transition:color .35s var(--e-out),background .3s}
+.chip2:hover{background:rgba(255,255,255,.6)}
+.chip2 .bg{position:absolute;inset:0;border-radius:inherit;background:#111;transform:scale(.6);opacity:0;transition:transform .5s var(--e-out),opacity .35s var(--e-out);z-index:-1}
+.chip2[aria-pressed="true"]{color:#fff}.chip2[aria-pressed="true"] .bg{transform:none;opacity:1}
+.chip2 .cnt{display:inline-block;margin-left:6px;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#111;color:#fff;font-size:10.5px;text-align:center}
+.chip2[aria-pressed="true"] .cnt{background:#fff;color:#111}
+.sep2{flex:none;width:1px;height:20px;background:rgba(0,0,0,.15);margin:0 4px}
+/* わたしの系譜（dnd kit で並べ替え） */
+.mypath{position:fixed;left:252px;bottom:84px;width:340px;max-height:52vh;z-index:7;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;transition:opacity .45s var(--e-out),transform .6s var(--e-out)}
+.mypath.open{opacity:1;transform:none;pointer-events:auto}
+.myh{display:flex;align-items:center;gap:10px;font-size:13px}.myh .step{color:#666;font-size:12px;margin-right:auto}
+.rm{width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.06);cursor:pointer;color:#666;flex:none}
+.rm:hover{background:rgba(0,0,0,.12)}
+.mylist{list-style:none;margin:0;padding:0;overflow:auto;display:grid;gap:4px}
+.myi{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.7);box-shadow:0 1px 0 rgba(0,0,0,.04);font-size:12.5px;cursor:grab;touch-action:none;transition:box-shadow .3s var(--e-out),transform .3s var(--e-out)}
+.myi.drag{cursor:grabbing;box-shadow:0 14px 30px rgba(0,0,0,.2);transform:scale(1.02)}
+.myi .grip{color:#aaa;letter-spacing:-2px;font-size:11px}
+.myi .y{color:#888;font-size:11px;min-width:40px;font-variant-numeric:tabular-nums}
+.myi .tx{flex:1;cursor:pointer}
+.empty{font-size:12.5px;line-height:1.8;color:#666;margin:2px 0}
+.myf{display:flex;gap:8px}
+@media (max-width:820px){.dock2{max-width:calc(100vw - 40px)}.mypath{left:10px;right:10px;width:auto;bottom:70px}}
+</style>
+<script>
+const SHELVES=["存在意義/哲学","ビジョン","売上・持続性","事業・ブランド","プロジェクト","日常活動","仕組み","チーム","テクノロジー"];
+// k: s=連載, a=アワセヨミ/論点の本, x=図書館の外
+// y=原著の刊行年（紀元前は負）, f=最初の邦訳, e=この図書館で紹介した版, ls=著者の生没年
+const N=[
+{id:"s1",k:"s",n:1,sh:0,t:"WHYから始めよ！",a:"サイモン・シネック",ls:"1973–",y:2009,e:2012,c:"リーマン・ショックの翌年。「なぜ働くのか」が問われる中、TEDの講演とともに広まった。",u:"n66238fd890cc"},
+{id:"s2",k:"s",n:2,sh:1,t:"デザインのデザイン",a:"原研哉",ls:"1958–",y:2003,c:"モノがあふれた後、「何を足すか」より「何を引くか」が問われはじめた時代。著者は無印良品のアートディレクションに関わる。",u:"ne973d8d0e17e"},
+{id:"s3",k:"s",n:3,sh:2,t:"世界のエリートはなぜ「美意識」を鍛えるのか？",st:"美意識",a:"山口周",ls:"1970–",y:2017,c:"論理とデータだけでは差がつかなくなった時代。「VUCA」という言葉が広まった。",u:"n896adaa3957a"},
+{id:"s4",k:"s",n:4,sh:3,t:"ブランド・エクイティ戦略",a:"デービッド・A・アーカー",ls:"1938–",y:1991,e:1994,c:"1980年代の企業買収ブームで、ブランドに「値段」がつけられた。ブランドを資産として測る考え方が生まれた。",u:"n74c032f7f6d8"},
+{id:"s5",k:"s",n:5,sh:4,t:"ブランディングデザインの教科書",st:"ブランディングデザインの教科書",a:"西澤明洋",y:2020,c:"中小企業や地方の会社にも、ブランドづくりが広がった時代。",u:"ne9df0c4e745c"},
+{id:"s6",k:"s",n:6,sh:5,t:"ノンデザイナーズ・デザインブック",a:"ロビン・ウィリアムズ",y:1994,f:1998,e:2016,c:"パソコンでの文書作り（DTP）が広まり、デザイナーでない人もデザインする時代になった。",u:"n23e0329a1039"},
+{id:"s7",k:"s",n:7,sh:6,t:"アイデアのつくり方",a:"ジェームス・W・ヤング",ls:"1886–1973",y:1940,f:1988,c:"アメリカ広告業の現場から生まれた、発想法の原点。薄い一冊が、80年以上読み継がれている。",u:"n833e0459a992"},
+{id:"s8",k:"s",n:8,sh:7,t:"ピクサー流 創造するちから",st:"ピクサー流 創造するちから",a:"エド・キャットムル",ls:"1945–",y:2014,e:2014,c:"1995年の『トイ・ストーリー』から約20年。創造し続ける組織を、内側から語った。",u:"nf651de4178af"},
+{id:"s9",k:"s",n:9,sh:8,t:"暗黙知の次元",a:"マイケル・ポランニー",ls:"1891–1976",y:1966,f:1980,e:2003,c:"科学は客観的なものだという見方が強かった時代に、「言葉にできない知」から知識を問い直した。",u:"n9f75326e46f8"},
+{id:"s10",k:"s",n:10,sh:0,t:"茶の本",a:"岡倉天心",ls:"1863–1913",y:1906,f:1929,c:"日露戦争の翌年、ニューヨークで英語で出版。日本が「武」の国と見られはじめた時代に、「茶」で日本を語った。",u:"n2c6615dfeae6"},
+{id:"s11",k:"s",n:11,sh:1,t:"「言葉にできる」は武器になる。",st:"言葉にできるは武器になる",a:"梅田悟司",y:2016,c:"SNSでだれもが発信する時代に、言葉の重みが問われた。",u:"n763f289a4a18"},
+{id:"s12",k:"s",n:12,sh:2,t:"ブランディングの誤解",a:"西口一希",y:2024,c:"「ブランディング」という言葉が、意味があいまいなまま広まった時代に。",u:"ndb640230636a"},
+{id:"s13",k:"s",n:13,sh:3,t:"ストーリーとしての競争戦略",a:"楠木建",ls:"1964–",y:2010,c:"「戦略＝分析とフレームワーク」が主流だった時代に、戦略を物語として描いた。",u:"n4f4324cbdc8e"},
+{id:"s14",k:"s",n:14,sh:4,t:"哲学探究",a:"ルートウィッヒ・ウィトゲンシュタイン",ls:"1889–1951",y:1953,e:2020,c:"著者の死後に出版。前期の『論理哲学論考』を自ら乗り越えた、後期の主著。",u:"n36004857db63"},
+{id:"s15",k:"s",n:15,sh:5,t:"考具",a:"加藤昌治",y:2003,c:"広告会社の社員が書いた、だれでも使える発想の道具箱。",u:"nedc5964edb48"},
+{id:"s16",k:"s",n:16,sh:6,t:"クリエイティブ・マインドセット",a:"トム・ケリー、デイヴィッド・ケリー",y:2013,e:2014,c:"「デザイン思考」がビジネスに広まった2010年代。IDEOとスタンフォード大学d.schoolから。",u:"n8badbfe6612d"},
+{id:"s17",k:"s",n:17,sh:7,t:"チームが機能するとはどういうことか",st:"チームが機能するとは",a:"エイミー・C・エドモンドソン",y:2012,e:2014,c:"固定したチームより、その場で人が集まって組む「チーミング」が求められる時代へ。",u:"nc762e05031ea"},
+{id:"s18",k:"s",n:18,sh:8,t:"知識創造企業",a:"野中郁次郎、竹内弘高",y:1995,f:1996,c:"日本企業の強さに世界の関心が集まった時代。その秘密を「知の創造」の理論として描いた。",u:"n3fd63b555f52"},
+{id:"s19",k:"s",n:19,sh:0,t:"人間の条件",a:"ハンナ・アーレント",ls:"1906–1975",y:1958,f:1973,e:1994,c:"前年の1957年、人工衛星スプートニクが打ち上げられた。人間が地球を離れはじめた時代から書き起こされる。",u:"na82f7f43cc53"},
+{id:"s20",k:"s",n:20,sh:1,t:"センスは知識からはじまる",a:"水野学",ls:"1972–",y:2014,c:"「くまモン」などの成功で、デザインが経営の言葉として語られるようになった時代。",u:"nf0d9a1ea630e"},
+{id:"s21",k:"s",n:21,sh:2,t:"ブランディングの科学",a:"バイロン・シャープ",y:2010,e:2018,c:"購買データが大量に集まり、マーケティングの「常識」をデータで確かめられるようになった。",u:"n4ad815943cf2"},
+{id:"s22",k:"s",n:22,sh:3,t:"ポジショニング戦略",a:"アル・ライズ、ジャック・トラウト",y:1981,e:2008,c:"広告があふれ、「伝えすぎの社会」と言われた時代。勝負は消費者の頭の中で決まると説いた。",u:"n9119bb868b6b"},
+{id:"s23",k:"s",n:23,sh:4,t:"ブランドらしさのつくり方",a:"博報堂ブランドデザイン",y:2006,c:"体験や五感でブランドを語る「経験価値」が注目された時代。",u:"n86336758087b"},
+{id:"s24",k:"s",n:24,sh:5,t:"誰のためのデザイン？",a:"D・A・ノーマン",ls:"1935–",y:1988,f:1990,e:2015,c:"パソコンや家電が複雑になり、「使いにくさ」が問題になった時代。2013年に増補・改訂版。",u:"nabf5f825303c"},
+{id:"s25",k:"s",n:25,sh:6,t:"佐藤可士和の超整理術",st:"超整理術",a:"佐藤可士和",ls:"1965–",y:2007,e:2011,c:"ユニクロなど、経営とデザインをつなぐ仕事が注目された時代。",u:"n19ad4b9ff3d9"},
+{id:"s26",k:"s",n:26,sh:7,t:"ティール組織",a:"フレデリック・ラルー",y:2014,e:2018,c:"管理を前提にしない組織の事例が、世界の各地で現れはじめた。",u:"n2ec46de9162f"},
+{id:"s27",k:"s",n:27,sh:8,t:"メディア論",a:"マーシャル・マクルーハン",ls:"1911–1980",y:1964,f:1967,e:1987,c:"テレビが家庭に広まった時代。1964年は東京オリンピックの年でもある。最初の邦訳は『人間拡張の原理』（1967）。",u:"nf004a37d60e0"},
+{id:"s28",k:"s",n:28,sh:0,t:"ビジョナリー・カンパニー",a:"ジム・コリンズ、ジェリー・I・ポラス",y:1994,e:1995,c:"1990年代、「長く続く良い会社とは何か」を、長い期間のデータで問い直した。",u:"n54ec88b2acf6"},
+{id:"s29",k:"s",n:29,sh:1,t:"直感と論理をつなぐ思考法 VISION DRIVEN",st:"VISION DRIVEN",a:"佐宗邦威",y:2019,c:"PDCAと数値目標の時代に、自分の「妄想」を出発点にする考え方。",u:"n3cce9f015321"},
+{id:"s30",k:"s",n:30,sh:2,t:"ファンベース",a:"佐藤尚之",y:2018,c:"スマホとSNSで情報があふれ、広告が届きにくくなった時代。",u:"ne56a22da5dd2"},
+{id:"s31",k:"s",n:31,sh:3,t:"良い戦略、悪い戦略",a:"リチャード・P・ルメルト",y:2011,e:2012,c:"リーマン・ショックの後、目標やスローガンが「戦略」と呼ばれていることを批判した。",u:"nedbd30449062"},
+{id:"s32",k:"s",n:32,sh:4,t:"問いのデザイン",a:"安斎勇樹、塩瀬隆之",y:2020,c:"答えを出す力より、「問い」を立てる力が大切だと言われるようになった時代。",u:"nf3528dcbc1a9"},
+{id:"s33",k:"s",n:33,sh:5,t:"伝わっているか？",a:"小西利行",y:2014,c:"広告からSNSへ。伝え方が大きく変わりはじめた時代。",u:"nf518aa79e052"},
+{id:"s34",k:"s",n:34,sh:6,t:"イシューからはじめよ",a:"安宅和人",y:2010,e:2024,c:"長時間労働が当たり前だった日本の働き方に、「生産性」の考え方を持ちこんだ。2024年に改訂版。",u:"n1647f3bafb77"},
+{id:"s35",k:"s",n:35,sh:7,t:"NO RULES",a:"リード・ヘイスティングス、エリン・メイヤー",y:2020,e:2020,c:"動画配信が世界に広がり、コロナ禍で在宅の暮らしが増えた2020年に出版。",u:"nffd6ceb7459a"},
+{id:"s36",k:"s",n:36,sh:8,t:"テクニウム",a:"ケヴィン・ケリー",ls:"1952–",y:2010,e:2014,c:"スマートフォンが広まりはじめ、テクノロジーが暮らしの中心になった時代。",u:"n06cec45ca74a"},
+// アワセヨミ・論点の本
+{id:"yoru",k:"a",sh:0,t:"夜と霧",a:"V・E・フランクル",ls:"1905–1997",y:1946},
+{id:"inei",k:"a",sh:1,t:"陰翳礼讃",a:"谷崎潤一郎",ls:"1886–1965",y:1933},
+{id:"dist",k:"a",sh:2,t:"ディスタンクシオン",a:"ピエール・ブルデュー",ls:"1930–2002",y:1979},
+{id:"shohi",k:"a",sh:3,t:"消費社会の神話と構造",a:"ジャン・ボードリヤール",ls:"1929–2007",y:1970},
+{id:"saus",k:"a",sh:4,t:"一般言語学講義",a:"フェルディナン・ド・ソシュール",ls:"1857–1913",y:1916},
+{id:"iki",k:"a",sh:5,t:"「いき」の構造",a:"九鬼周造",ls:"1888–1941",y:1930},
+{id:"kj",k:"a",sh:6,t:"発想法",a:"川喜田二郎",ls:"1920–2009",y:1967},
+{id:"shippai",k:"a",sh:7,t:"失敗の本質",a:"戸部良一、野中郁次郎ほか",y:1984},
+{id:"tesigoto",k:"a",sh:8,t:"手仕事の日本",a:"柳宗悦",ls:"1889–1961",y:1948},
+{id:"bushido",k:"a",sh:0,t:"武士道",a:"新渡戸稲造",ls:"1862–1933",y:1900},
+{id:"rhet",k:"a",sh:1,t:"弁論術",a:"アリストテレス",ls:"前384–前322",y:-340},
+{id:"sap",k:"a",sh:3,t:"サピエンス全史",a:"ユヴァル・ノア・ハラリ",y:2011},
+{id:"chudo",k:"a",sh:4,t:"中動態の世界",a:"國分功一郎",ls:"1974–",y:2017},
+{id:"flow",k:"a",sh:6,t:"フロー体験 喜びの現象学",st:"フロー体験",a:"M・チクセントミハイ",y:1990},
+{id:"hima",k:"a",sh:0,t:"暇と退屈の倫理学",a:"國分功一郎",ls:"1974–",y:2011},
+{id:"fast",k:"a",sh:2,t:"ファスト&スロー",a:"ダニエル・カーネマン",y:2011},
+{id:"eikyo",k:"a",sh:3,t:"影響力の武器",a:"ロバート・B・チャルディーニ",y:1984},
+{id:"fudo",k:"a",sh:4,t:"風土",a:"和辻哲郎",ls:"1889–1960",y:1935},
+{id:"afford",k:"a",sh:5,t:"アフォーダンス",a:"佐々木正人",y:1994},
+{id:"konmari",k:"a",sh:6,t:"人生がときめく片づけの魔法",st:"片づけの魔法",a:"近藤麻理恵",y:2010},
+{id:"surf",k:"a",sh:7,t:"社員をサーフィンに行かせよう",st:"社員をサーフィンに",a:"イヴォン・シュイナード",y:2005},
+{id:"fukusei",k:"a",sh:8,t:"複製技術時代の芸術作品",st:"複製技術時代の芸術",a:"ヴァルター・ベンヤミン",ls:"1892–1940",y:1936},
+{id:"daihyo",k:"a",sh:0,t:"代表的日本人",a:"内村鑑三",ls:"1861–1930",y:1908},
+{id:"geijutsu",k:"a",sh:1,t:"芸術起業論",a:"村上隆",y:2006},
+{id:"zoyo",k:"a",sh:2,t:"贈与論",a:"マルセル・モース",ls:"1872–1950",y:1925},
+{id:"sonshi",k:"a",sh:3,t:"孫子",a:"孫武",y:-500},
+{id:"meno",k:"a",sh:4,t:"メノン",a:"プラトン",y:-385},
+{id:"sakubun",k:"a",sh:5,t:"日本語の作文技術",a:"本多勝一",y:1976},
+{id:"hoho",k:"a",sh:6,t:"方法序説",a:"ルネ・デカルト",ls:"1596–1650",y:1637},
+{id:"jiyu",k:"a",sh:7,t:"自由からの逃走",a:"エーリッヒ・フロム",ls:"1900–1980",y:1941},
+{id:"chinmoku",k:"a",sh:8,t:"沈黙の春",a:"レイチェル・カーソン",ls:"1907–1964",y:1962},
+{id:"halo",k:"a",sh:0,t:"なぜビジネス書は間違うのか",st:"なぜビジネス書は間違うのか",a:"フィル・ローゼンツワイグ",y:2007},
+{id:"kakuritsu",k:"a",sh:1,t:"確率思考の戦略論",a:"森岡毅",y:2016},
+{id:"senseph",k:"a",sh:1,t:"センスの哲学",a:"千葉雅也",y:2024},
+{id:"blue",k:"a",sh:3,t:"ブルー・オーシャン戦略",a:"W・チャン・キム、レネ・モボルニュ",y:2005},
+{id:"safari",k:"a",sh:3,t:"戦略サファリ",a:"ヘンリー・ミンツバーグほか",y:1998},
+{id:"lean",k:"a",sh:4,t:"リーン・スタートアップ",a:"エリック・リース",y:2011},
+{id:"emo",k:"a",sh:5,t:"エモーショナル・デザイン",a:"D・A・ノーマン",ls:"1935–",y:2004},
+{id:"messy",k:"a",sh:6,t:"だらしない人ほどうまくいく",st:"だらしない人ほど",a:"エリック・エイブラハムソンほか",y:2007},
+{id:"originals",k:"a",sh:6,t:"ORIGINALS",a:"アダム・グラント",y:2016},
+{id:"hom",k:"a",sh:7,t:"HIGH OUTPUT MANAGEMENT",st:"HIGH OUTPUT MGMT",a:"アンドリュー・S・グローブ",y:1983},
+{id:"toyota",k:"a",sh:7,t:"トヨタ生産方式",a:"大野耐一",y:1978},
+{id:"tv",k:"a",sh:8,t:"テレビジョン",a:"レイモンド・ウィリアムズ",y:1974},
+{id:"techno",k:"a",sh:8,t:"Technopoly（技術vs人間）",st:"Technopoly",a:"ニール・ポストマン",y:1992},
+// 図書館の外
+{id:"tractatus",k:"x",sh:4,t:"論理哲学論考",a:"ウィトゲンシュタイン",y:1921},
+{id:"gibson",k:"x",sh:5,t:"生態学的視覚論",a:"J・J・ギブソン",y:1979},
+{id:"porter",k:"x",sh:3,t:"競争の戦略",a:"マイケル・E・ポーター",y:1980}
+];
+// 線：from=新しい本, to=古い本（参照・影響の向き）
+const E=[
+["s18","s9","ref","野中・竹内は、ポランニーの「暗黙知」を理論の土台にした"],
+["tv","s27","ref","ウィリアムズは、マクルーハンの技術決定論を名指しで批判した"],
+["halo","s28","ref","ローゼンツワイグは、『ビジョナリー・カンパニー』の調査方法を名指しで批判した"],
+["s24","gibson","ref","ノーマンは、ギブソンの「アフォーダンス」をデザインの言葉に持ちこんだ"],
+["afford","gibson","ref","ギブソンの理論を日本に紹介した入門書"],
+["emo","s24","ref","ノーマン自身が、前の本の考えを見直した"],
+["s14","tractatus","ref","序文で、前期の自分の考えの誤りにふれている"],
+["s13","porter","ref","ポーターのポジショニングの考え方と対比して論じている"],
+["s15","s7","infl","「アイデアは既存の要素の組み合わせ」という考えを受けつぐ"],
+["shippai","s18","infl","同じ野中郁次郎が関わった、組織と知の研究"],
+["s21","s4","infl","ブランド資産やロイヤルティを重んじる考え方に、データで異を唱えた"],
+["techno","s27","infl","ポストマンは、マクルーハンの影響を受けたメディア研究者"],
+["s36","s27","infl","テクノロジーを「人間の拡張」としてとらえる系譜"],
+["blue","porter","infl","競争を前提にした戦略論への対案として書かれた"],
+["s12","s21","awase",""],
+["s1","yoru","awase",""],["s2","inei","awase",""],["s3","dist","awase",""],["s4","shohi","ronten","ブランドは企業が育てる資産か、消費者がつくる記号か"],
+["s5","saus","ronten","ブランドの意味は、伝え方で守れるか、ほかとの違いで決まるか"],["s6","iki","ronten","デザインは原則でそろえるか、整いすぎないところに美が宿るか"],
+["s7","kj","ronten","アイデアはひとりで熟すか、みんなで組み上げるか"],["s8","shippai","ronten","信頼しあう仲間は創造を生むか、内向きになるか"],
+["s9","tesigoto","ronten","言葉にできない知は、身体に宿るか、土地と伝統に宿るか"],["s10","bushido","ronten","日本らしさは、美意識に宿るか、倫理に宿るか"],
+["s11","rhet","ronten","伝わる言葉は、自分の内側で磨くか、相手を知ることで磨くか"],["s12","s21","ronten","ブランドは、独自性で選ばれるか、思い出しやすさで選ばれるか"],
+["s13","sap","ronten","物語の力は、論理にあるか、みんなで信じることにあるか"],["s14","chudo","ronten","言葉の意味は使い方で決まるか、言葉の型が見方を決めるか"],
+["s15","s7","ronten","アイデアは道具で出すか、熟すのを待つか"],["s16","flow","ronten","創造性は自分を信じることからか、自分を忘れることからか"],
+["s17","s35","ronten","チームを強くするのは、安心か、高い基準か"],["s17","s8","awase",""],
+["s18","s9","ronten","暗黙知は言葉にできるか、すべては語りきれないか"],
+["s19","hima","ronten","働く意味は、残る作品にあるか、日々を楽しむことにあるか"],
+["s20","senseph","ronten","センスは知識で鍛えるか、感じて育つか"],["s20","s3","awase",""],
+["s21","s30","ronten","ブランドを育てるのは、広さか、深さか"],["s21","fast","awase",""],
+["s22","blue","ronten","勝負するのは、頭の中の椅子か、まだ誰もいない市場か"],["s22","eikyo","awase",""],
+["s23","s1","ronten","らしさは、五感の体験から生まれるか、理念から生まれるか"],["s23","fudo","awase",""],
+["s24","emo","ronten","よいデザインは、使いやすいことか、心が動くことか"],["s24","afford","awase",""],
+["s25","messy","ronten","創造性は、整理から生まれるか、散らかりから生まれるか"],["s25","konmari","awase",""],
+["s26","hom","ronten","組織を動かすのは、自律か、マネジメントか"],["s26","surf","awase",""],
+["s27","tv","ronten","人を変えるのは、メディアか、人の使い方か"],["s27","fukusei","awase",""],
+["s28","halo","ronten","長く続く会社は、理念で決まるか、運と環境で決まるか"],["s28","daihyo","awase",""],
+["s29","kakuritsu","ronten","ビジョンは、妄想から始まるか、市場の分析から始まるか"],["s29","geijutsu","awase",""],
+["s30","s21","ronten","売上を伸ばすのは、ファンか、ライトユーザーか"],["s30","zoyo","awase",""],
+["s31","safari","ronten","戦略は、計画してつくるか、現場から生まれるか"],["s31","sonshi","awase",""],
+["s32","lean","ronten","問いを磨いてから動くか、動きながら学ぶか"],["s32","meno","awase",""],
+["s33","s24","ronten","言葉で人は動くか、中身がなければ動かないか"],["s33","sakubun","awase",""],
+["s34","originals","ronten","成果は、問題を選ぶことからか、数をこなすことからか"],["s34","hoho","awase",""],
+["s35","toyota","ronten","良い仕事は、自由から生まれるか、規律から生まれるか"],["s35","jiyu","awase",""],
+["s36","techno","ronten","テクノロジーは、人を豊かにするか、支配するか"],["s36","chinmoku","awase",""],
+["s9","tesigoto","awase",""],["s10","bushido","awase",""],["s11","rhet","awase",""],["s13","sap","awase",""],["s14","chudo","awase",""],["s16","flow","awase",""],["s19","hima","awase",""],["s5","saus","awase",""],["s6","iki","awase",""],["s7","kj","awase",""],["s8","shippai","awase",""],["s4","shohi","awase",""],["s15","s7","awase",""],["s18","s9","awase",""]
+];
+const PATHS=[
+{id:"chi",t:"知のバトン",d:"言葉にできない知は、どう受けつがれてきたか。職人の手仕事から、ポランニーの「暗黙知」、そして組織の知識創造へ。",ids:["tesigoto","s9","shippai","s18"]},
+{id:"brand",t:"ブランド論の30年",d:"ブランドを「資産」として測る考え方から、データで常識を問い直す流れ、ファンとの関係を重んじる考え方まで。",ids:["s4","s28","s23","s21","s30","s12"]},
+{id:"media",t:"メディアの系譜",d:"複製技術、テレビ、コンピューター。技術が人と社会をどう変えるかをめぐる、約70年の議論。",ids:["fukusei","s27","tv","techno","s36"]},
+{id:"japan",t:"英語で日本を語る",d:"1900年前後、3人の日本人が英語で日本を世界に説明した。武士道、茶、そして人物。",ids:["bushido","s10","daihyo"]},
+{id:"idea",t:"アイデアの方法",d:"アイデアは、どうすれば生まれるのか。広告マンの5段階から、KJ法、道具箱、そしてデザイン思考へ。",ids:["s7","kj","s15","s16"]},
+{id:"strategy",t:"戦略の系譜",d:"戦わずして勝つ古典から、ポジショニング、現場から生まれる戦略、ブルー・オーシャン、物語としての戦略まで。",ids:["sonshi","porter","s22","safari","blue","s13","s31"]},
+{id:"design",t:"デザインと身体",d:"環境が行動を誘うという「アフォーダンス」が、モノのデザインの言葉になるまで。",ids:["gibson","s24","afford","emo","s33"]},
+{id:"team",t:"組織とチーム",d:"管理する組織から、安心して学び合うチーム、自律する組織、自由と責任の組織へ。",ids:["hom","toyota","s17","s8","s26","s35"]}
+];
+const EVENTS=[[1906,"日露戦争の翌年"],[1931,"P&Gがブランド・マネジャー制を始める"],[1945,"第二次世界大戦が終わる"],[1964,"東京オリンピック"],[1984,"Macintosh発売"],[1991,"バブル崩壊"],[1995,"インターネットが広まる"],[2007,"iPhone発売"],[2008,"リーマン・ショック"],[2011,"東日本大震災"],[2020,"コロナ禍"],[2022,"ChatGPT公開"]];
+
+const CV={"s1": "01.jpg", "s2": "02.jpg", "s3": "03.jpg", "s4": "m04.jpg", "s5": "m05.jpg", "s6": "m06.jpg", "s7": "m07.jpg", "s8": "m08.jpg", "s9": "m09.jpg", "s10": "m10.jpg", "s11": "m11.jpg", "s12": "m12.jpg", "s13": "m13.jpg", "s14": "m14.jpg", "s15": "m15.jpg", "s16": "m16.jpg", "s17": "m17.jpg", "s18": "m18.jpg", "s19": "m19.jpg", "s20": "m20.jpg", "s21": "m21.jpg", "s22": "m22.jpg", "s23": "m23.jpg", "s24": "m24.jpg", "s25": "m25.jpg", "s26": "m26.jpg", "s27": "m27.jpg", "s28": "x00.jpg", "s29": "x02.jpg", "s30": "x04.jpg", "s31": "x32.jpg", "s32": "x08.jpg", "s33": "x40.jpg", "s34": "x12.jpg", "s35": "x47.jpg", "s36": "x17.jpg", "yoru": "a01.jpg", "inei": "a02.jpg", "dist": "a03.jpg", "shohi": "a04.jpg", "saus": "a05.jpg", "iki": "a06.jpg", "kj": "a07.jpg", "shippai": "a08.jpg", "tesigoto": "a09.jpg", "bushido": "a10.jpg", "rhet": "a11.jpg", "sap": "a13.jpg", "chudo": "a14.jpg", "flow": "a16.jpg", "hima": "a19.jpg", "fast": "a21.jpg", "eikyo": "a22.jpg", "fudo": "a23.jpg", "afford": "a24.jpg", "konmari": "a25.jpg", "surf": "a26.jpg", "fukusei": "a27.jpg", "porter": "x07.jpg", "hom": "x15.jpg", "kakuritsu": "x27.jpg", "blue": "x30.jpg", "toyota": "x43.jpg"};
+
+// ---------- 動きの道具（ライブラリが読み込めなくても動く） ----------
+const FX={
+  ease:{out:t=>1-Math.pow(1-t,4),io:t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2},
+  animate:null,stagger:null,
+  reduced:matchMedia("(prefers-reduced-motion:reduce)").matches,
+  num(el,v){el.dataset.v=v;if(el.update)el.update(v);else el.textContent=Number(v).toLocaleString("ja-JP")}
+};
+window.FX=FX;
+
+// ---------- 配置 ----------
+const W=1720,TOP=150,BAND=100,H=TOP+BAND*9+150,PADR=420;
+const X0=190;
+function xOf(y){ if(y<1600) return X0+(y+500)/2100*60; if(y<1900) return X0+60+(y-1600)/300*60; if(y<1950) return X0+120+(y-1900)/50*170; if(y<1990) return X0+290+(y-1950)/40*250; return X0+540+(y-1990)/36*(W-X0-540-240); }
+const byId={};N.forEach(n=>{byId[n.id]=n;if(CV[n.id])n.cv="../covers/"+CV[n.id]});
+const LANES=[0,-30,30,-15,15,-44,44];
+for(let s=0;s<9;s++){
+  const arr=N.filter(n=>n.sh===s).sort((a,b)=>a.y-b.y||(a.k==="s"?-1:1));
+  const placed=[];
+  arr.forEach(n=>{
+    n.x=xOf(n.y);
+    const lw=n.k==="s"?((n.st||n.t).length*11.5+40):30;
+    let lane=0;
+    for(let i=0;i<LANES.length;i++){ if(!placed.some(p=>p.lane===i&&n.x-p.x<p.lw)){lane=i;break} lane=i; }
+    n.lane=lane;n.lw=lw;placed.push(n);
+    n.yy=TOP+BAND*s+BAND/2+LANES[lane];
+  });
+}
+const adj={};N.forEach(n=>adj[n.id]=[]);
+E.forEach((e,i)=>{adj[e[0]].push(i);adj[e[1]].push(i)});
+
+// ---------- 描画 ----------
+const svg=document.getElementById("map"),wrap=document.getElementById("wrap");
+const SVGNS="http://www.w3.org/2000/svg";
+function el(t,a,p){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+let zoom=innerWidth<820?0.72:1;
+function size(){svg.setAttribute("width",(W+PADR)*zoom);svg.setAttribute("height",H*zoom);svg.setAttribute("viewBox",`0 0 ${W+PADR} ${H}`)}
+size();
+const gGrid=el("g",{}),gEdge=el("g",{id:"edges"}),gPath=el("g",{}),gNode=el("g",{id:"nodes"}),gLab=el("g",{id:"labels"});
+SHELVES.forEach((s,i)=>{
+  const y=TOP+BAND*i;
+  if(i%2===0) el("rect",{x:0,y,width:W+PADR,height:BAND,fill:"#fafafa"},gGrid);
+  el("text",{x:14,y:y+BAND/2+4,"font-size":11,fill:"#888"},gGrid).textContent=`${i+1}  ${s}`;
+});
+el("text",{x:14,y:TOP-14,"font-size":10,fill:"#aaa"},gGrid).textContent="抽象 ↑";
+el("text",{x:14,y:TOP+BAND*9+14,"font-size":10,fill:"#aaa"},gGrid).textContent="具体 ↓";
+[[-500,"前500"],[1600,"1600"],[1900,"1900"],[1925,"1925"],[1950,"1950"],[1970,"1970"],[1990,"1990"],[2000,"2000"],[2010,"2010"],[2020,"2020"]].forEach(([y,l])=>{
+  const x=xOf(y);
+  el("line",{x1:x,y1:TOP-26,x2:x,y2:TOP+BAND*9+6,stroke:"#d6d6d6","stroke-width":.8,class:"vl"},gGrid);
+  el("circle",{cx:x,cy:TOP-26,r:2.6,fill:"#111"},gGrid);
+  el("circle",{cx:x,cy:TOP+BAND*9+6,r:2.6,fill:"#111"},gGrid);
+  el("text",{x:x,y:TOP-36,"font-size":10,"text-anchor":"middle",fill:"#555"},gGrid).textContent=l;
+});
+el("text",{x:(xOf(-500)+xOf(1900))/2,y:TOP-52,"font-size":10,"text-anchor":"middle",fill:"#999"},gGrid).textContent="古典（目盛りを縮めています）";
+const ty=TOP+BAND*9+40;
+el("line",{x1:xOf(1900),y1:ty,x2:W-200,y2:ty,stroke:"#111","stroke-width":.8},gGrid);
+EVENTS.forEach(([y,l],i)=>{
+  const x=xOf(y),dy=[16,30,44][i%3];
+  el("line",{x1:x,y1:ty,x2:x,y2:ty+dy-8,stroke:"#999","stroke-width":.6},gGrid);
+  el("circle",{cx:x,cy:ty,r:2,fill:"#111"},gGrid);
+  el("text",{x:x+3,y:ty+dy,"font-size":9.5,fill:"#555"},gGrid).textContent=`${y} ${l}`;
+});
+el("text",{x:xOf(1900)-8,y:ty+4,"font-size":10,"text-anchor":"end",fill:"#888"},gGrid).textContent="時代";
+
+function curve(a,b){const dx=Math.max(40,Math.abs(b.x-a.x)*.5);return `M${a.x},${a.yy} C${a.x+dx},${a.yy} ${b.x-dx},${b.yy} ${b.x},${b.yy}`}
+const PRI={ref:0,ronten:1,infl:2,awase:3};
+const pairs={};
+E.forEach((e,i)=>{const k=[e[0],e[1]].sort().join("|");if(!pairs[k]||PRI[e[2]]<PRI[E[pairs[k]][2]])pairs[k]=i});
+const edgeEls={};
+Object.values(pairs).forEach(i=>{
+  const [f,t,tp]=E[i];const a=byId[f],b=byId[t];const [o,n]=a.y<=b.y?[a,b]:[b,a];
+  edgeEls[i]=el("path",{d:curve(o,n),class:`edge ${tp}`},gEdge);
+});
+const pairEl=e=>edgeEls[pairs[[e[0],e[1]].sort().join("|")]];
+const nodeEls={},labEls={};
+const tip=document.getElementById("tip");
+function yl(y){return y<0?`前${-y}年ごろ`:`${y}`}
+N.forEach(n=>{
+  const g=el("g",{class:"node","data-id":n.id,tabindex:0,role:"button","aria-label":`${n.t}（${yl(n.y)}）`},gNode);
+  const inner=el("g",{class:"in"},g);
+  if(n.cv){const w=n.k==="s"?20:14,h=Math.round(w*1.45);
+    el("rect",{x:n.x-w/2-1,y:n.yy-h/2-1,width:w+2,height:h+2,rx:1.5,fill:n.k==="s"?"#111":"#fff",stroke:n.k==="s"?"#111":"#888","stroke-width":1},inner);
+    el("image",{href:n.cv,x:n.x-w/2,y:n.yy-h/2,width:w,height:h,preserveAspectRatio:"xMidYMid slice"},inner);}
+  else if(n.k==="s") el("circle",{cx:n.x,cy:n.yy,r:6.5,fill:"#111"},inner);
+  else if(n.k==="a") el("circle",{cx:n.x,cy:n.yy,r:4,fill:"#fff",stroke:"#111","stroke-width":1.3},inner);
+  else el("circle",{cx:n.x,cy:n.yy,r:3.6,fill:"#999"},inner);
+  el("circle",{cx:n.x,cy:n.yy,r:14,fill:"transparent"},g);
+  g.addEventListener("click",ev=>{ev.stopPropagation();select(n.id)});
+  g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.id)}});
+  g.addEventListener("pointerenter",ev=>{if(ev.pointerType!=="mouse")return;if(FX.animate&&!FX.reduced)FX.animate(inner,{scale:1.4},{type:"spring",stiffness:420,damping:16});showTip(n,ev);if(!labelsAll&&n.k!=="s")labEls[n.id].style.display=""});
+  g.addEventListener("pointermove",ev=>{if(ev.pointerType==="mouse")moveTip(ev)});
+  g.addEventListener("pointerleave",()=>{if(FX.animate&&!FX.reduced)FX.animate(inner,{scale:1},{type:"spring",stiffness:300,damping:18});hideTip();if(!labelsAll&&n.k!=="s"&&!(curSet&&curSet.has(n.id)))labEls[n.id].style.display="none"});
+  nodeEls[n.id]=g;
+  const lab=el("text",{x:n.x+(n.cv?(n.k==="s"?14:10):(n.k==="s"?9:7)),y:n.yy+3.5,class:"nlabel"+(n.k==="s"?" ser":" sub")},gLab);
+  lab.textContent=n.k==="s"?`${n.n}  ${n.st||n.t}`:(n.st||n.t);
+  if(n.k!=="s") lab.style.display="none";
+  labEls[n.id]=lab;
+});
+const ring=el("circle",{r:20,fill:"none",stroke:"#111","stroke-width":1.2,class:"ring",opacity:0},gNode);
+function showTip(n,ev){tip.innerHTML=`<b>${esc(n.t)}</b><span>${esc(n.a)}・${yl(n.y)}${n.y>0?"年":""}</span>`;tip.classList.add("on");moveTip(ev)}
+function moveTip(ev){tip.style.left=Math.min(innerWidth-270,ev.clientX+16)+"px";tip.style.top=(ev.clientY+18)+"px"}
+function hideTip(){tip.classList.remove("on")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+// ---------- 状態 ----------
+let current=null,curSet=null,labelsAll=false,play=null,curPath=null,myIds=[],myOpen=false;
+const emit=()=>dispatchEvent(new Event('app:change'));
+const pane=document.getElementById("pane"),side=document.getElementById("side"),scroller=document.getElementById("scroller"),pbar=document.getElementById("pbar");
+function kind(n){return n.k==="s"?`連載 第${n.n}冊`:n.k==="a"?"アワセヨミ・論点の本":"図書館の外の本"}
+const TAG={ref:"参照",infl:"影響",ronten:"論点",awase:"アワセヨミ"};
+function thumb(n){return n.cv?`<img class="th" src="${n.cv}" alt="">`:`<span class="th none"></span>`}
+function syncLabels(){N.forEach(n=>{if(n.k==="s")return;labEls[n.id].style.display=(labelsAll||(curSet&&curSet.has(n.id)))?"":"none"})}
+function dimTo(set,edges){
+  svg.classList.add("dim");
+  svg.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));
+  set.forEach(k=>{nodeEls[k].classList.add("on");labEls[k].classList.add("on")});
+  (edges||[]).forEach(e=>e&&e.classList.add("on"));
+  syncLabels();
+}
+function clearAll(){current=null;curSet=null;stopPlay();svg.classList.remove("dim");svg.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));gPath.innerHTML="";ring.setAttribute("opacity",0);setChips(null);syncLabels()}
+function setRing(id){const n=byId[id];ring.setAttribute("cx",n.x);ring.setAttribute("cy",n.yy);ring.setAttribute("opacity",1);ring.classList.remove("pulse");void ring.getBBox();ring.classList.add("pulse")}
+function openSide(){side.classList.add("open")}
+function render(html){pane.innerHTML=html;scroller.scrollTop=0;
+  const kids=[...pane.children];
+  if(FX.animate&&!FX.reduced){FX.animate(kids,{opacity:[0,1],y:[14,0],filter:["blur(4px)","blur(0px)"]},{duration:.7,delay:FX.stagger(.045),ease:FX.bez||[.16,1,.3,1]})}
+  pane.querySelectorAll(".nf").forEach(x=>upgradeNum(x));
+  pane.querySelectorAll(".btn,.chip").forEach(press);
+}
+function select(id,opt={}){
+  if(!opt.keepPlay)stopPlay();
+  if(!opt.keepPlay)setChips(null);
+  const n=byId[id];current=id;if(!opt.keepPlay)gPath.innerHTML="";
+  curSet=new Set([id]);const rel=[],edges=[];
+  adj[id].forEach(i=>{const e=E[i];const o=e[0]===id?e[1]:e[0];if(!vis[e[2]])return;curSet.add(o);rel.push([o,e]);edges.push(pairEl(e))});
+  if(opt.keepPlay&&play)play.p.ids.forEach(k=>curSet.add(k));
+  dimTo(curSet,edges);setRing(id);
+  if(opt.keepPlay)return;
+  const g={};rel.forEach(([o,e])=>{(g[o]=g[o]||[]).push(e)});
+  const up=[],down=[];
+  Object.keys(g).forEach(o=>{const es=g[o].sort((a,b)=>PRI[a[2]]-PRI[b[2]]);const types=[...new Set(es.map(e=>e[2]))];const note=[...new Set(es.map(e=>e[3]).filter(Boolean))];(byId[o].y<n.y||(byId[o].y===n.y&&es[0][1]===o)?up:down).push([o,types,note])});
+  const li=arr=>arr.sort((a,b)=>byId[a[0]].y-byId[b[0]].y).map(([o,types,note])=>`<li data-id="${o}">${thumb(byId[o])}<span class="y">${yl(byId[o].y)}</span><span class="tx">${byId[o].k==="s"?`<b>${esc(byId[o].t)}</b>`:esc(byId[o].t)}<br><small style="color:#888">${esc(byId[o].a)}</small>${note.map(t=>`<br><small style="color:#555">${esc(t)}</small>`).join("")}</span><span class="tags">${types.map(t=>`<span class="tag">${TAG[t]}</span>`).join("")}</span></li>`).join("");
+  const lag=n.f&&n.y>0?`<dt>最初の邦訳</dt><dd>${n.f}年<span class="lag">原著から<b><span class="nf" data-v="${n.f-n.y}">0</span></b>年後に日本へ</span></dd>`:"";
+  const ed=n.e&&n.e!==n.f&&n.e!==n.y?`<dt>紹介した版</dt><dd>${n.e}年</dd>`:"";
+  const url=n.u?`https://note.com/chikaike/n/${n.u}`:"";
+  render(`<div class="kick">${kind(n)}${n.sh!=null?`｜${n.sh+1}段目「${SHELVES[n.sh]}」`:""}</div>
+  <div class="hd">${n.cv?`<img class="cov" src="${n.cv}" alt="">`:`<div class="cov none">表紙なし</div>`}<div><h2>『${esc(n.t)}』</h2><div class="au">${esc(n.a)}${n.ls?`（${n.ls}）`:""}</div></div></div>
+  <dl><dt>${n.y>0&&n.y<1900?"刊行":"原著の刊行"}</dt><dd>${yl(n.y)}${n.y>0?"年":""}</dd>${lag}${ed}</dl>
+  ${n.c?`<div class="ctx">${esc(n.c)}</div>`:""}
+  ${url?`<div class="acts"><a class="btn pri" href="${url}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>noteで読む</a><button class="btn sec addmy" data-id="${n.id}">＋ わたしの系譜に加える</button><button class="btn sec cp" data-copy="${url}"><span class="ic"><svg class="cpy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg></span><span class="lb">リンクをコピー</span></button></div>`:""}
+  ${url?"":`<div class="acts"><button class="btn sec addmy" data-id="${n.id}">＋ わたしの系譜に加える</button></div>`}
+  ${up.length?`<h3>この本より前の本（上流）<span class="c nf" data-v="${up.length}">0</span></h3><ul class="rel">${li(up)}</ul>`:""}
+  ${down.length?`<h3>この本より後の本（下流）<span class="c nf" data-v="${down.length}">0</span></h3><ul class="rel">${li(down)}</ul>`:""}`);
+  pane.querySelectorAll(".rel li").forEach(l=>l.addEventListener("click",()=>{select(l.dataset.id);focusNode(l.dataset.id)}));
+  const cp=pane.querySelector(".cp");if(cp)cp.addEventListener("click",()=>copy(cp));
+  const am=pane.querySelector(".addmy");if(am){if(myIds.includes(n.id)){am.textContent="✓ わたしの系譜に入っています"}am.addEventListener("click",()=>{dispatchEvent(new CustomEvent("my:add",{detail:n.id}));toggleMy(true);am.textContent="✓ わたしの系譜に入っています";if(FX.animate&&!FX.reduced)FX.animate(am,{scale:[1,1.06,1]},{duration:.5})})}
+  if(FX.animate&&!FX.reduced){const c=pane.querySelector(".cov");if(c)FX.animate(c,{rotateY:[-28,0],scale:[.92,1]},{type:"spring",stiffness:140,damping:16})}
+  openSide();
+}
+async function copy(b){try{await navigator.clipboard.writeText(b.dataset.copy);b.classList.add("done");b.querySelector(".lb").textContent="コピーしました";setTimeout(()=>{b.classList.remove("done");b.querySelector(".lb").textContent="リンクをコピー"},1800)}catch(e){b.querySelector(".lb").textContent="コピーできませんでした"}}
+
+// ---------- 系譜の道 ----------
+const dock=document.getElementById("dock");
+function setChips(id){curPath=id;const d=document.getElementById('dock');if(d)d.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.p===id?'true':'false'));emit()}
+function drawPath(pts){
+  gPath.innerHTML="";let d="";
+  pts.forEach((n,i)=>{if(i===0)d=`M${n.x},${n.yy}`;else{const a=pts[i-1],dx=Math.max(30,(n.x-a.x)*.5);d+=` C${a.x+dx},${a.yy} ${n.x-dx},${n.yy} ${n.x},${n.yy}`}});
+  const pl=el("path",{d,class:"pathline"},gPath);const L=pl.getTotalLength();pl.style.strokeDasharray=L;pl.style.strokeDashoffset=L;
+  if(FX.reduced){pl.style.strokeDashoffset=0;return}
+  if(FX.animate)FX.animate(pl,{strokeDashoffset:[L,0]},{duration:1.6,ease:FX.bezIO||[.65,0,.35,1]});
+  else pl.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1600,easing:"cubic-bezier(.65,0,.35,1)",fill:"forwards"});
+}
+function showPath(p){
+  stopPlay();current=null;setChips(p.id);
+  curSet=new Set(p.ids);
+  const pts=p.ids.map(id=>byId[id]).sort((a,b)=>a.y-b.y);
+  dimTo(curSet,[]);ring.setAttribute("opacity",0);drawPath(pts);
+  render(`<div class="kick">系譜の道</div><h2 style="margin-top:6px">${esc(p.t)}</h2><p style="font-size:13px;line-height:1.85">${esc(p.d)}</p>
+  <div class="play"><button class="btn pri shimmer" id="playBtn"><span class="sh"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="lb">この道をたどる</span></button><span class="step"><span class="nf" id="stepNo" data-v="0">0</span> / ${pts.length}</span></div>
+  <ul class="rel" id="pathList">${pts.map(n=>`<li data-id="${n.id}">${thumb(n)}<span class="y">${yl(n.y)}</span><span class="tx">${n.k==="s"?`<b>『${esc(n.t)}』</b>`:`『${esc(n.t)}』`}<br><small style="color:#888">${esc(n.a)}</small></span></li>`).join("")}</ul>`);
+  pane.querySelectorAll("#pathList li").forEach(l=>l.addEventListener("click",()=>{select(l.dataset.id);focusNode(l.dataset.id)}));
+  document.getElementById("playBtn").addEventListener("click",()=>play?stopPlay(true):startPlay(p,pts));
+  openSide();
+  const ys=pts.map(n=>n.yy);glide(pts[0].x*zoom-80,((Math.min(...ys)+Math.max(...ys))/2)*zoom-wrap.clientHeight/2,1200);
+}
+function startPlay(p,pts){
+  play={p,pts,i:0,t:0};pbar.classList.add("on");side.classList.add("beam");
+  const b=document.getElementById("playBtn");b.querySelector(".lb").textContent="止める";b.querySelector("svg").innerHTML='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+  stepPlay();
+}
+function stepPlay(){
+  if(!play)return;const {pts}=play;const n=pts[play.i];
+  select(n.id,{keepPlay:true});focusNode(n.id,1100);
+  pane.querySelectorAll("#pathList li").forEach((l,i)=>l.classList.toggle("cur",i===play.i));
+  const s=document.getElementById("stepNo");if(s)FX.num(s,play.i+1);
+  const bar=pbar.querySelector("i"),from=play.i/pts.length*100,to=(play.i+1)/pts.length*100;
+  bar.animate([{width:from+"%"},{width:to+"%"}],{duration:2400,easing:"linear",fill:"forwards"});
+  play.t=setTimeout(()=>{if(!play)return;play.i++;if(play.i>=pts.length){stopPlay(true);return}stepPlay()},2400);
+}
+function stopPlay(keepPane){
+  if(!play)return;clearTimeout(play.t);play=null;pbar.classList.remove("on");side.classList.remove("beam");pbar.querySelector("i").getAnimations().forEach(a=>a.cancel());
+  const b=document.getElementById("playBtn");if(b){b.querySelector(".lb").textContent="この道をたどる";b.querySelector("svg").innerHTML='<path d="M8 5v14l11-7z"/>'}
+  pane.querySelectorAll("#pathList li").forEach(l=>l.classList.remove("cur"));
+}
+PATHS.forEach(p=>{const b=document.createElement("button");b.className="chip";b.dataset.p=p.id;b.innerHTML=`<span class="bg"></span>${esc(p.t)}`;b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",ev=>{ripple(b,ev);if(b.getAttribute("aria-pressed")==="true"){clearAll();intro();return}showPath(p)});dock.appendChild(b)});
+
+// ---------- わたしの系譜 ----------
+const gMy=el("g",{id:"my"});svg.insertBefore(gMy,gNode);
+function drawMy(ids,focus){
+  gMy.innerHTML="";if(!myOpen||ids.length<2)return;
+  const pts=ids.map(id=>byId[id]);let d=`M${pts[0].x},${pts[0].yy}`;
+  pts.forEach((n,i)=>{if(!i)return;const a=pts[i-1],dx=Math.max(40,Math.abs(n.x-a.x)*.5)*(n.x>=a.x?1:-1);d+=` C${a.x+dx},${a.yy} ${n.x-dx},${n.yy} ${n.x},${n.yy}`});
+  const pl=el("path",{d,class:"myline"},gMy);const L=pl.getTotalLength();
+  if(FX.animate&&!FX.reduced){pl.style.strokeDasharray=L;FX.animate(pl,{strokeDashoffset:[L,0]},{duration:1.2,ease:FX.bezIO||[.65,0,.35,1]}).then?.(()=>{pl.style.strokeDasharray="7 5"})}
+  else pl.style.strokeDasharray="7 5";
+  pts.forEach((n,i)=>{const g=el("g",{class:"mynum"},gMy);el("circle",{cx:n.x-16,cy:n.yy-16,r:8.5},g);el("text",{x:n.x-16,y:n.yy-12.5,"text-anchor":"middle"},g).textContent=i+1;
+    if(FX.animate&&!FX.reduced)FX.animate(g,{opacity:[0,1],scale:[.4,1]},{type:"spring",stiffness:300,damping:16,delay:.05*i})});
+  if(focus){const xs=pts.map(n=>n.x),ys=pts.map(n=>n.yy);glide(Math.min(...xs)*zoom-120,((Math.min(...ys)+Math.max(...ys))/2)*zoom-wrap.clientHeight/2,1100)}
+}
+function toggleMy(force){myOpen=force==null?!myOpen:force;if(myOpen&&innerWidth<820)side.classList.remove("open");drawMy(myIds);emit()}
+window.APP={byId,N,PATHS,yl,select,focusNode:(id,d)=>focusNode(id,d),ripple:(b,e)=>ripple(b,e),
+  state:()=>({path:curPath,my:myIds.slice(),myOpen}),
+  showPath:id=>showPath(PATHS.find(p=>p.id===id)),clear:()=>{clearAll();intro()},
+  toggleMy,setMy:ids=>{myIds=ids;drawMy(ids);emit()},drawMy:(ids,f)=>drawMy(ids,f)};
+
+// ---------- 説明 ----------
+function intro(){
+  render(`<div class="kick">この本棚の見方</div><h2 style="margin-top:6px">本と本のつながりを、時代の上に置く</h2>
+  <div class="intro"><p><b>横は時間</b>、左ほど古い本です。<b>縦は9つの棚</b>で、上ほど抽象的、下ほど具体的です。</p>
+  <p>本を押すと、その本より前の本（上流）と後の本（下流）がつながって見えます。下の「系譜の道」を選ぶと、線をたどって自動で読み進めることもできます。</p>
+  <p class="note">実線は本の中で参照している関係、破線は編集部の解釈による影響関係、点線は連載記事の「論点」で並べた真逆の立場、細い線はアワセヨミです。これはプロトタイプです。参照関係は順次確かめて増やしていきます。</p></div>`);
+}
+
+// ---------- 操作 ----------
+wrap.addEventListener("click",e=>{if(e.target===svg||e.target.tagName==="rect"||e.target.classList.contains("vl")){clearAll();intro();if(innerWidth<820)side.classList.remove("open")}});
+document.getElementById("close").addEventListener("click",()=>{side.classList.remove("open")});
+const vis={ref:true,infl:true,ronten:true,awase:true};
+document.querySelectorAll(".sw[data-e]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.e;vis[t]=!vis[t];b.setAttribute("aria-checked",vis[t]);gEdge.querySelectorAll(".edge."+t).forEach(e=>e.classList.toggle("hide",!vis[t]));if(current)select(current)}));
+document.getElementById("allLabels").addEventListener("click",e=>{labelsAll=!labelsAll;e.currentTarget.setAttribute("aria-checked",labelsAll);syncLabels()});
+
+// なめらかな移動
+let scrollAnim=0;
+function glide(left,top,dur=900){const l0=wrap.scrollLeft,t0=wrap.scrollTop,st=performance.now(),id=++scrollAnim;
+  if(FX.reduced){wrap.scrollLeft=left;wrap.scrollTop=top;return}
+  (function f(now){if(id!==scrollAnim)return;const k=FX.ease.out(Math.min(1,(now-st)/dur));wrap.scrollLeft=l0+(left-l0)*k;wrap.scrollTop=t0+(top-t0)*k;if(k<1)requestAnimationFrame(f)})(st)}
+function focusNode(id,dur){const n=byId[id];const off=innerWidth>=820&&side.classList.contains("open")?190:0;const offY=innerWidth<820?wrap.clientHeight*.22:0;glide(n.x*zoom-wrap.clientWidth/2+off,n.yy*zoom-wrap.clientHeight/2+offY,dur||900)}
+// なめらかなズーム
+let zTarget=zoom,zRaf=0,zAnchor=null;
+function zoomTo(z,ax,ay){zTarget=Math.max(.35,Math.min(2.4,z));if(ax==null){ax=wrap.clientWidth/2;ay=wrap.clientHeight/2}
+  zAnchor={ax,ay,mx:(wrap.scrollLeft+ax)/zoom,my:(wrap.scrollTop+ay)/zoom};if(!zRaf)zRaf=requestAnimationFrame(zStep)}
+function zStep(){const d=zTarget-zoom;zoom=Math.abs(d)<.002||FX.reduced?zTarget:zoom+d*.16;size();
+  wrap.scrollLeft=zAnchor.mx*zoom-zAnchor.ax;wrap.scrollTop=zAnchor.my*zoom-zAnchor.ay;zRaf=zoom===zTarget?0:requestAnimationFrame(zStep)}
+document.getElementById("zi").addEventListener("click",()=>zoomTo(zTarget*1.3));
+document.getElementById("zo").addEventListener("click",()=>zoomTo(zTarget/1.3));
+document.getElementById("zf").addEventListener("click",()=>{const z=Math.min(wrap.clientWidth/(W+40),wrap.clientHeight/H);zoomTo(z,0,0);setTimeout(()=>glide(0,0,700),50)});
+wrap.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=wrap.getBoundingClientRect();zoomTo(zTarget*Math.exp(-e.deltaY*.004),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+(()=>{let d0=0,z0=1;
+wrap.addEventListener("touchstart",e=>{if(e.touches.length===2){const[a,b]=e.touches;d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);z0=zTarget}},{passive:true});
+wrap.addEventListener("touchmove",e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();const[a,b]=e.touches;const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);zoomTo(z0*d/d0,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)},{passive:false});
+wrap.addEventListener("touchend",()=>{d0=0},{passive:true});})();
+// ドラッグ（慣性つき）
+(()=>{let sx,sy,sl,st,down=false,moved=false,vx=0,vy=0,lx,ly,lt;
+wrap.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;scrollAnim++;down=true;moved=false;sx=lx=e.clientX;sy=ly=e.clientY;lt=performance.now();vx=vy=0;sl=wrap.scrollLeft;st=wrap.scrollTop});
+addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;wrap.classList.add("drag");hideTip()}wrap.scrollLeft=sl-dx;wrap.scrollTop=st-dy;
+  const now=performance.now(),dt=Math.max(1,now-lt);vx=.8*((lx-e.clientX)/dt)+.2*vx;vy=.8*((ly-e.clientY)/dt)+.2*vy;lx=e.clientX;ly=e.clientY;lt=now});
+addEventListener("pointerup",()=>{if(!down)return;down=false;wrap.classList.remove("drag");
+  if(performance.now()-lt>80||FX.reduced)return;const id=++scrollAnim;let px=vx*16,py=vy*16;
+  (function f(){if(id!==scrollAnim)return;wrap.scrollLeft+=px;wrap.scrollTop+=py;px*=.94;py*=.94;if(Math.abs(px)+Math.abs(py)>.3)requestAnimationFrame(f)})()});
+wrap.addEventListener("click",e=>{if(moved){e.stopPropagation();moved=false}},true);})();
+
+// ボタンの手ざわり（押すと縮み、離すと弾む）
+function press(b){if(b.dataset.pr)return;b.dataset.pr=1;
+  b.addEventListener("pointerdown",()=>{if(FX.animate&&!FX.reduced)FX.animate(b,{scale:.95},{type:"spring",stiffness:600,damping:30});else b.style.transform="scale(.96)"});
+  const up=()=>{if(FX.animate&&!FX.reduced)FX.animate(b,{scale:1},{type:"spring",stiffness:420,damping:14});else b.style.transform=""};
+  b.addEventListener("pointerup",up);b.addEventListener("pointerleave",up)}
+function ripple(b,ev){if(FX.reduced)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement("span");d.className="rip";d.style.cssText=`width:${s}px;height:${s}px;left:${ev.clientX-r.left-s/2}px;top:${ev.clientY-r.top-s/2}px`;b.appendChild(d);setTimeout(()=>d.remove(),700)}
+document.querySelectorAll(".chip,.zoom button,.sw").forEach(press);
+// 数字
+function upgradeNum(x){const v=+x.dataset.v;if(window.customElements&&customElements.get("number-flow")){const nf=document.createElement("number-flow");nf.className=x.className;nf.id=x.id;nf.dataset.v=v;nf.locales="ja-JP";x.replaceWith(nf);nf.update(0);requestAnimationFrame(()=>setTimeout(()=>nf.update(v),120))}else countUp(x,v)}
+function countUp(x,v){if(FX.reduced){x.textContent=v.toLocaleString("ja-JP");return}const st=performance.now();(function f(now){const k=FX.ease.out(Math.min(1,(now-st)/1100));x.textContent=Math.round(v*k).toLocaleString("ja-JP");if(k<1)requestAnimationFrame(f)})(st)}
+// 見出しの文字を1字ずつ
+const ttl=document.getElementById("ttl");ttl.innerHTML=[...ttl.textContent].map(c=>`<span class="ch">${esc(c)}</span>`).join("");
+function boot(){
+  const years=new Date().getFullYear()-Math.min(...N.map(n=>n.y));
+  document.getElementById("stBooks").dataset.v=N.length;document.getElementById("stLinks").dataset.v=Object.keys(pairs).length;document.getElementById("stYears").dataset.v=years;
+  document.querySelectorAll(".top .nf").forEach(upgradeNum);
+  if(FX.animate&&!FX.reduced){
+    FX.animate(".top h1 .ch",{opacity:[0,1],y:[18,0],filter:["blur(10px)","blur(0px)"]},{duration:.9,delay:FX.stagger(.07),ease:FX.bez||[.16,1,.3,1]});
+    FX.animate(".tools,.zoom,.dock",{opacity:[0,1],y:[16,0]},{duration:.9,delay:FX.stagger(.08,{startDelay:.25}),ease:FX.bez||[.16,1,.3,1]});
+    FX.animate("#nodes .node .in",{scale:[0,1],opacity:[0,1]},{type:"spring",stiffness:260,damping:20,delay:FX.stagger(.008,{startDelay:.2})});
+  }
+}
+intro();if(innerWidth>=820)openSide();
+requestAnimationFrame(()=>{wrap.scrollLeft=xOf(1930)*zoom-40;wrap.scrollTop=0});
+let booted=false;function bootOnce(){if(booted)return;booted=true;boot()}
+window.addEventListener("fx-ready",bootOnce);setTimeout(bootOnce,1500);
+</script>
+<script type="module" src="islands.js"></script>
+</body>
+</html>
