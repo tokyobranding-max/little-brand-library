@@ -68,6 +68,7 @@ number-flow{--number-flow-char-height:1em}
   <button class="sw" role="switch" aria-checked="true" data-e="ref"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#222" stroke-width="1.4"/></svg>本の中で参照</button>
   <button class="sw" role="switch" aria-checked="true" data-e="infl"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#555" stroke-dasharray="5 4"/></svg>影響（解釈）</button>
   <button class="sw" role="switch" aria-checked="true" data-e="ronten"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#333" stroke-dasharray="1.5 3" stroke-width="1.4" stroke-linecap="round"/></svg>論点（真逆の立場）</button>
+  <button class="sw" role="switch" aria-checked="true" data-e="kw"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#aaa" stroke-dasharray="7 3 1.5 3" stroke-width="1.2"/></svg>テーマの糸</button>
   <button class="sw" role="switch" aria-checked="true" data-e="awase"><span class="tr"><span class="kn"></span></span><svg class="ln" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#aaa"/></svg>アワセヨミ</button>
   <div class="h" style="margin-top:4px">表示</div>
   <button class="sw" role="switch" aria-checked="false" id="allLabels"><span class="tr"><span class="kn"></span></span>すべての書名</button>
@@ -173,6 +174,15 @@ h3 .c{font-variant-numeric:tabular-nums;color:var(--ink)}
 .edge.infl{stroke-dasharray:5 4;stroke:#555}
 .edge.ronten{stroke-dasharray:1.5 3;stroke:#333;stroke-width:1.1;stroke-linecap:round}
 .edge.awase{stroke:#aaa;stroke-width:.7}
+.edge.kw{stroke:#b5b5b5;stroke-width:.9;stroke-dasharray:7 3 1.5 3;opacity:.55}
+.dim .edge.kw.on{stroke:#333}
+.elab{font-size:9.5px;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;font-weight:600}
+.ths{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;align-items:center}
+.ths>span{font-size:11px;color:#666;margin-right:2px}
+.thc{border:0;border-radius:999px;background:rgba(0,0,0,.06);padding:5px 10px;font-size:11.5px;cursor:pointer;transition:background .3s var(--e-out),transform .3s var(--e-out)}
+.thc:hover{background:#111;color:#fff;transform:translateY(-1px)}
+.thc small{color:#888;margin-left:2px}.thc:hover small{color:#ccc}
+.tag.kwt{border-style:dashed}
 .dim .edge{opacity:.05}
 .dim .node{opacity:.14}
 .dim .nlabel{opacity:.12}
@@ -402,6 +412,30 @@ for(let s=0;s<9;s++){
     n.yy=TOP+BAND*s+BAND/2+LANES[lane];
   });
 }
+// テーマの糸：本の内容から、同じ考えを扱う本を時代順につなぐ
+const TH={why:"「なぜ」と存在意義",rinen:"理念と長く続くこと",mono:"物語",kigo:"記号と意味",anmoku:"暗黙知と身体",kotoba:"言葉と共通言語",bi:"美意識と美学",nihon:"日本の美と文化",shisan:"ブランドの資産",data:"データで確かめる",kioku:"頭の中の記憶",taiken:"体験と五感",tsukau:"使う人・相手の視点",idea:"発想と組み合わせ",seiri:"整理と引き算",team:"チームと対話",jiritsu:"自律と自由",kanri:"管理と規律",media:"メディアと技術",toi:"問いと課題設定",senryaku:"戦略と選択",fan:"ファンとの関係",sozo:"創造性と没頭",chishiki:"知識と学び"};
+const BT={s1:["why","rinen"],s2:["bi","seiri","nihon"],s3:["bi","sozo"],s4:["shisan","kioku"],s5:["kotoba","bi"],s6:["bi","tsukau"],s7:["idea"],s8:["team","sozo","mono"],s9:["anmoku","chishiki"],s10:["nihon","bi"],s11:["kotoba"],s12:["tsukau","senryaku"],s13:["mono","senryaku"],s14:["kotoba","kigo"],s15:["idea"],s16:["sozo","idea"],s17:["team","chishiki"],s18:["anmoku","chishiki","kotoba"],s19:["why"],s20:["bi","chishiki"],s21:["data","kioku"],s22:["kioku","senryaku"],s23:["taiken"],s24:["tsukau","taiken"],s25:["seiri","kotoba"],s26:["jiritsu","team"],s27:["media"],s28:["rinen","why"],s29:["sozo"],s30:["fan"],s31:["senryaku","toi"],s32:["toi","team"],s33:["kotoba","tsukau"],s34:["toi"],s35:["jiritsu","team"],s36:["media"],
+yoru:["why"],inei:["nihon","bi"],dist:["bi","kigo"],shohi:["kigo"],saus:["kigo","kotoba"],iki:["nihon","bi"],kj:["idea","team"],shippai:["team","chishiki"],tesigoto:["nihon","anmoku"],bushido:["nihon"],rhet:["kotoba"],sap:["mono"],chudo:["kotoba"],flow:["sozo"],hima:["why"],fast:["kioku"],eikyo:["kioku"],fudo:["nihon","taiken"],afford:["tsukau","taiken"],konmari:["seiri"],surf:["jiritsu","rinen"],fukusei:["media"],daihyo:["rinen","nihon"],geijutsu:["sozo","bi"],zoyo:["fan"],sonshi:["senryaku"],meno:["toi"],sakubun:["kotoba"],hoho:["toi"],jiyu:["jiritsu"],chinmoku:["media"],halo:["data"],kakuritsu:["data","senryaku"],senseph:["bi"],blue:["senryaku"],safari:["senryaku"],lean:["toi"],emo:["taiken","bi"],messy:["seiri"],originals:["idea","sozo"],hom:["kanri"],toyota:["kanri"],tv:["media"],techno:["media"],tractatus:["kotoba"],gibson:["taiken"],porter:["senryaku"]};
+// 内容にそった参照・影響を追加
+E.push(
+ ["s29","s16","infl","佐宗はデザイン思考を土台に、その先の「ビジョン思考」を描いた"],
+ ["s22","s21","ronten","「差別化」をめぐって：ライズとトラウトは違いをつくれと説き、シャープは違いより思い出されやすさだと反論した"],
+ ["s33","s11","infl","どちらも広告のコピーライターが、伝わる言葉のつくり方を開いた本"],
+ ["s20","s2","infl","デザイナーが、センスや美意識を言葉で説明しようとした本どうし"],
+ ["s32","kj","infl","ワークショップで考えを持ち寄り、組み上げる方法の系譜"],
+ ["s34","s31","infl","「解くべき課題」を見きわめてから動く、という考えを共有する"],
+ ["s26","s35","infl","管理を減らして、人に判断を任せる組織の考え方"],
+ ["s8","s17","infl","率直に意見を言える場が、学びと創造を生むという考え"],
+ ["s25","s2","infl","「足す」より「引く」ことで本質を見せる考え方"],
+ ["dist","shohi","infl","消費を「違いを示す記号」として読む、フランス社会学の流れ"],
+ ["s30","zoyo","infl","売り買いを超えた「関係」や「贈り物」の考え方"]
+);
+for(const th in TH){
+  const ids=Object.keys(BT).filter(id=>BT[id].includes(th)).sort((a,b)=>byIdY(a)-byIdY(b));
+  for(let i=1;i<ids.length;i++)E.push([ids[i],ids[i-1],"kw",`「${TH[th]}」の糸`,th]);
+}
+function byIdY(id){return N.find(n=>n.id===id).y}
+
 const adj={};N.forEach(n=>adj[n.id]=[]);
 E.forEach((e,i)=>{adj[e[0]].push(i);adj[e[1]].push(i)});
 
@@ -439,7 +473,7 @@ EVENTS.forEach(([y,l],i)=>{
 el("text",{x:xOf(1900)-8,y:ty+4,"font-size":10,"text-anchor":"end",fill:"#888"},gGrid).textContent="時代";
 
 function curve(a,b){const dx=Math.max(40,Math.abs(b.x-a.x)*.5);return `M${a.x},${a.yy} C${a.x+dx},${a.yy} ${b.x-dx},${b.yy} ${b.x},${b.yy}`}
-const PRI={ref:0,ronten:1,infl:2,awase:3};
+const PRI={ref:0,ronten:1,infl:2,awase:3,kw:4};
 const pairs={};
 E.forEach((e,i)=>{const k=[e[0],e[1]].sort().join("|");if(!pairs[k]||PRI[e[2]]<PRI[E[pairs[k]][2]])pairs[k]=i});
 const edgeEls={};
@@ -483,7 +517,7 @@ let current=null,curSet=null,labelsAll=false,play=null,curPath=null,myIds=[],myO
 const emit=()=>dispatchEvent(new Event('app:change'));
 const pane=document.getElementById("pane"),side=document.getElementById("side"),scroller=document.getElementById("scroller"),pbar=document.getElementById("pbar");
 function kind(n){return n.k==="s"?`連載 第${n.n}冊`:n.k==="a"?"アワセヨミ・論点の本":"図書館の外の本"}
-const TAG={ref:"参照",infl:"影響",ronten:"論点",awase:"アワセヨミ"};
+const TAG={ref:"参照",infl:"影響",ronten:"論点",awase:"アワセヨミ",kw:"テーマ"};
 function thumb(n){return n.cv?`<img class="th" src="${n.cv}" alt="">`:`<span class="th none"></span>`}
 function syncLabels(){N.forEach(n=>{if(n.k==="s")return;labEls[n.id].style.display=(labelsAll||(curSet&&curSet.has(n.id)))?"":"none"})}
 function dimTo(set,edges){
@@ -493,7 +527,7 @@ function dimTo(set,edges){
   (edges||[]).forEach(e=>e&&e.classList.add("on"));
   syncLabels();
 }
-function clearAll(){current=null;curSet=null;stopPlay();svg.classList.remove("dim");svg.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));gPath.innerHTML="";ring.setAttribute("opacity",0);setChips(null);syncLabels()}
+function clearAll(){current=null;curSet=null;stopPlay();gEL.innerHTML="";svg.classList.remove("dim");svg.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));gPath.innerHTML="";ring.setAttribute("opacity",0);setChips(null);syncLabels()}
 function setRing(id){const n=byId[id];ring.setAttribute("cx",n.x);ring.setAttribute("cy",n.yy);ring.setAttribute("opacity",1);ring.classList.remove("pulse");void ring.getBBox();ring.classList.add("pulse")}
 function openSide(){side.classList.add("open")}
 function render(html){pane.innerHTML=html;scroller.scrollTop=0;
@@ -509,17 +543,18 @@ function select(id,opt={}){
   curSet=new Set([id]);const rel=[],edges=[];
   adj[id].forEach(i=>{const e=E[i];const o=e[0]===id?e[1]:e[0];if(!vis[e[2]])return;curSet.add(o);rel.push([o,e]);edges.push(pairEl(e))});
   if(opt.keepPlay&&play)play.p.ids.forEach(k=>curSet.add(k));
-  dimTo(curSet,edges);setRing(id);
+  dimTo(curSet,edges);setRing(id);edgeLabels(id,rel);
   if(opt.keepPlay)return;
   const g={};rel.forEach(([o,e])=>{(g[o]=g[o]||[]).push(e)});
   const up=[],down=[];
-  Object.keys(g).forEach(o=>{const es=g[o].sort((a,b)=>PRI[a[2]]-PRI[b[2]]);const types=[...new Set(es.map(e=>e[2]))];const note=[...new Set(es.map(e=>e[3]).filter(Boolean))];(byId[o].y<n.y||(byId[o].y===n.y&&es[0][1]===o)?up:down).push([o,types,note])});
-  const li=arr=>arr.sort((a,b)=>byId[a[0]].y-byId[b[0]].y).map(([o,types,note])=>`<li data-id="${o}">${thumb(byId[o])}<span class="y">${yl(byId[o].y)}</span><span class="tx">${byId[o].k==="s"?`<b>${esc(byId[o].t)}</b>`:esc(byId[o].t)}<br><small style="color:#888">${esc(byId[o].a)}</small>${note.map(t=>`<br><small style="color:#555">${esc(t)}</small>`).join("")}</span><span class="tags">${types.map(t=>`<span class="tag">${TAG[t]}</span>`).join("")}</span></li>`).join("");
+  Object.keys(g).forEach(o=>{const es=g[o].sort((a,b)=>PRI[a[2]]-PRI[b[2]]);const types=[...new Set(es.map(e=>e[2]==="kw"?"kw:"+e[4]:e[2]))];const note=[...new Set(es.filter(e=>e[2]!=="kw").map(e=>e[3]).filter(Boolean))];(byId[o].y<n.y||(byId[o].y===n.y&&es[0][1]===o)?up:down).push([o,types,note])});
+  const li=arr=>arr.sort((a,b)=>byId[a[0]].y-byId[b[0]].y).map(([o,types,note])=>`<li data-id="${o}">${thumb(byId[o])}<span class="y">${yl(byId[o].y)}</span><span class="tx">${byId[o].k==="s"?`<b>${esc(byId[o].t)}</b>`:esc(byId[o].t)}<br><small style="color:#888">${esc(byId[o].a)}</small>${note.map(t=>`<br><small style="color:#555">${esc(t)}</small>`).join("")}</span><span class="tags">${types.map(t=>`<span class="tag${t.startsWith("kw:")?" kwt":""}">${t.startsWith("kw:")?TH[t.slice(3)]:TAG[t]}</span>`).join("")}</span></li>`).join("");
   const lag=n.f&&n.y>0?`<dt>最初の邦訳</dt><dd>${n.f}年<span class="lag">原著から<b><span class="nf" data-v="${n.f-n.y}">0</span></b>年後に日本へ</span></dd>`:"";
   const ed=n.e&&n.e!==n.f&&n.e!==n.y?`<dt>紹介した版</dt><dd>${n.e}年</dd>`:"";
   const url=n.u?`https://note.com/chikaike/n/${n.u}`:"";
   render(`<div class="kick">${kind(n)}${n.sh!=null?`｜${n.sh+1}段目「${SHELVES[n.sh]}」`:""}</div>
   <div class="hd">${n.cv?`<img class="cov" src="${n.cv}" alt="">`:`<div class="cov none">表紙なし</div>`}<div><h2>『${esc(n.t)}』</h2><div class="au">${esc(n.a)}${n.ls?`（${n.ls}）`:""}</div></div></div>
+  ${(BT[n.id]||[]).length?`<div class="ths"><span>テーマ</span>${BT[n.id].map(t=>`<button class="thc" data-th="${t}">${TH[t]}</button>`).join("")}</div>`:""}
   <dl><dt>${n.y>0&&n.y<1900?"刊行":"原著の刊行"}</dt><dd>${yl(n.y)}${n.y>0?"年":""}</dd>${lag}${ed}</dl>
   ${n.c?`<div class="ctx">${esc(n.c)}</div>`:""}
   ${url?`<div class="acts"><a class="btn pri" href="${url}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>noteで読む</a><button class="btn sec addmy" data-id="${n.id}">＋ わたしの系譜に加える</button><button class="btn sec cp" data-copy="${url}"><span class="ic"><svg class="cpy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg></span><span class="lb">リンクをコピー</span></button></div>`:""}
@@ -527,6 +562,7 @@ function select(id,opt={}){
   ${up.length?`<h3>この本より前の本（上流）<span class="c nf" data-v="${up.length}">0</span></h3><ul class="rel">${li(up)}</ul>`:""}
   ${down.length?`<h3>この本より後の本（下流）<span class="c nf" data-v="${down.length}">0</span></h3><ul class="rel">${li(down)}</ul>`:""}`);
   pane.querySelectorAll(".rel li").forEach(l=>l.addEventListener("click",()=>{select(l.dataset.id);focusNode(l.dataset.id)}));
+  pane.querySelectorAll(".thc").forEach(b=>b.addEventListener("click",()=>showTheme(b.dataset.th)));
   const cp=pane.querySelector(".cp");if(cp)cp.addEventListener("click",()=>copy(cp));
   const am=pane.querySelector(".addmy");if(am){if(myIds.includes(n.id)){am.textContent="✓ わたしの系譜に入っています"}am.addEventListener("click",()=>{dispatchEvent(new CustomEvent("my:add",{detail:n.id}));toggleMy(true);am.textContent="✓ わたしの系譜に入っています";if(FX.animate&&!FX.reduced)FX.animate(am,{scale:[1,1.06,1]},{duration:.5})})}
   if(FX.animate&&!FX.reduced){const c=pane.querySelector(".cov");if(c)FX.animate(c,{rotateY:[-28,0],scale:[.92,1]},{type:"spring",stiffness:140,damping:16})}
@@ -546,11 +582,11 @@ function drawPath(pts){
   else pl.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1600,easing:"cubic-bezier(.65,0,.35,1)",fill:"forwards"});
 }
 function showPath(p){
-  stopPlay();current=null;setChips(p.id);
+  stopPlay();current=null;setChips(p.theme?null:p.id);gEL.innerHTML="";
   curSet=new Set(p.ids);
   const pts=p.ids.map(id=>byId[id]).sort((a,b)=>a.y-b.y);
   dimTo(curSet,[]);ring.setAttribute("opacity",0);drawPath(pts);
-  render(`<div class="kick">系譜の道</div><h2 style="margin-top:6px">${esc(p.t)}</h2><p style="font-size:13px;line-height:1.85">${esc(p.d)}</p>
+  render(`<div class="kick">${p.theme?"テーマの糸":"系譜の道"}</div><h2 style="margin-top:6px">${esc(p.t)}</h2><p style="font-size:13px;line-height:1.85">${esc(p.d)}</p>
   <div class="play"><button class="btn pri shimmer" id="playBtn"><span class="sh"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="lb">この道をたどる</span></button><span class="step"><span class="nf" id="stepNo" data-v="0">0</span> / ${pts.length}</span></div>
   <ul class="rel" id="pathList">${pts.map(n=>`<li data-id="${n.id}">${thumb(n)}<span class="y">${yl(n.y)}</span><span class="tx">${n.k==="s"?`<b>『${esc(n.t)}』</b>`:`『${esc(n.t)}』`}<br><small style="color:#888">${esc(n.a)}</small></span></li>`).join("")}</ul>`);
   pane.querySelectorAll("#pathList li").forEach(l=>l.addEventListener("click",()=>{select(l.dataset.id);focusNode(l.dataset.id)}));
@@ -580,6 +616,25 @@ function stopPlay(keepPane){
 PATHS.forEach(p=>{const b=document.createElement("button");b.className="chip";b.dataset.p=p.id;b.innerHTML=`<span class="bg"></span>${esc(p.t)}`;b.setAttribute("aria-pressed","false");
   b.addEventListener("click",ev=>{ripple(b,ev);if(b.getAttribute("aria-pressed")==="true"){clearAll();intro();return}showPath(p)});dock.appendChild(b)});
 
+// ---------- テーマの糸 ----------
+const gEL=el("g",{id:"elab"});svg.insertBefore(gEL,gNode);
+const LBL={ref:"参照",infl:"影響",ronten:"論点",awase:"アワセヨミ"};
+function edgeLabels(id,rel){
+  gEL.innerHTML="";const seen=new Set();
+  rel.forEach(([o,e])=>{const pe=pairEl(e);if(!pe||seen.has(pe))return;seen.add(pe);
+    const es=rel.filter(r=>r[0]===o).map(r=>r[1]);
+    const txt=[...new Set(es.map(x=>x[2]==="kw"?TH[x[4]]:LBL[x[2]]))].join("・");
+    const L=pe.getTotalLength(),pt=pe.getPointAtLength(L/2);
+    const t=el("text",{x:pt.x,y:pt.y-4,"text-anchor":"middle",class:"elab"},gEL);t.textContent=txt;
+    if(FX.animate&&!FX.reduced)FX.animate(t,{opacity:[0,1],y:[4,0]},{duration:.6,delay:.15,ease:FX.bez||[.16,1,.3,1]});
+  });
+}
+function themeIds(th){return Object.keys(BT).filter(id=>BT[id].includes(th))}
+function showTheme(th){
+  const ids=themeIds(th);
+  showPath({id:"t-"+th,theme:true,t:`「${TH[th]}」の糸`,d:`このテーマを扱う本を、時代の順につないでいます。同じ考えが、どう受けつがれ、どう変わってきたかをたどれます。（${ids.length}冊）`,ids});
+}
+
 // ---------- わたしの系譜 ----------
 const gMy=el("g",{id:"my"});svg.insertBefore(gMy,gNode);
 function drawMy(ids,focus){
@@ -597,20 +652,22 @@ function toggleMy(force){myOpen=force==null?!myOpen:force;if(myOpen&&innerWidth<
 window.APP={byId,N,PATHS,yl,select,focusNode:(id,d)=>focusNode(id,d),ripple:(b,e)=>ripple(b,e),
   state:()=>({path:curPath,my:myIds.slice(),myOpen}),
   showPath:id=>showPath(PATHS.find(p=>p.id===id)),clear:()=>{clearAll();intro()},
-  toggleMy,setMy:ids=>{myIds=ids;drawMy(ids);emit()},drawMy:(ids,f)=>drawMy(ids,f)};
+  TH,showTheme,toggleMy,setMy:ids=>{myIds=ids;drawMy(ids);emit()},drawMy:(ids,f)=>drawMy(ids,f)};
 
 // ---------- 説明 ----------
 function intro(){
   render(`<div class="kick">この本棚の見方</div><h2 style="margin-top:6px">本と本のつながりを、時代の上に置く</h2>
   <div class="intro"><p><b>横は時間</b>、左ほど古い本です。<b>縦は9つの棚</b>で、上ほど抽象的、下ほど具体的です。</p>
   <p>本を押すと、その本より前の本（上流）と後の本（下流）がつながって見えます。下の「系譜の道」を選ぶと、線をたどって自動で読み進めることもできます。</p>
-  <p class="note">実線は本の中で参照している関係、破線は編集部の解釈による影響関係、点線は連載記事の「論点」で並べた真逆の立場、細い線はアワセヨミです。これはプロトタイプです。参照関係は順次確かめて増やしていきます。</p></div>`);
+  <p style="margin-top:18px"><b>テーマの糸から読む</b></p><div class="ths">${Object.keys(TH).sort((a,b)=>themeIds(b).length-themeIds(a).length).map(t=>`<button class="thc" data-th="${t}">${TH[t]} <small>${themeIds(t).length}</small></button>`).join("")}</div>
+  <p class="note">実線は本の中で参照している関係、破線は編集部の解釈による影響関係、点線は連載記事の「論点」で並べた真逆の立場、細い線はアワセヨミ、一点鎖線は同じテーマを扱う本を時代順につないだ「テーマの糸」です。これはプロトタイプです。参照関係は順次確かめて増やしていきます。</p></div>`);
+  pane.querySelectorAll(".thc").forEach(b=>b.addEventListener("click",()=>showTheme(b.dataset.th)));
 }
 
 // ---------- 操作 ----------
 wrap.addEventListener("click",e=>{if(e.target===svg||e.target.tagName==="rect"||e.target.classList.contains("vl")){clearAll();intro();if(innerWidth<820)side.classList.remove("open")}});
 document.getElementById("close").addEventListener("click",()=>{side.classList.remove("open")});
-const vis={ref:true,infl:true,ronten:true,awase:true};
+const vis={ref:true,infl:true,ronten:true,awase:true,kw:true};
 document.querySelectorAll(".sw[data-e]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.e;vis[t]=!vis[t];b.setAttribute("aria-checked",vis[t]);gEdge.querySelectorAll(".edge."+t).forEach(e=>e.classList.toggle("hide",!vis[t]));if(current)select(current)}));
 document.getElementById("allLabels").addEventListener("click",e=>{labelsAll=!labelsAll;e.currentTarget.setAttribute("aria-checked",labelsAll);syncLabels()});
 
