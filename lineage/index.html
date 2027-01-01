@@ -162,8 +162,11 @@ h3 .c{font-variant-numeric:tabular-nums;color:var(--ink)}
 <aside id="side" class="glass" aria-label="本の案内"><div class="pbar" id="pbar"><i></i></div><button class="close" id="close" aria-label="閉じる">×</button><div class="scroller" id="scroller"><div class="pane" id="pane"></div></div></aside>
 <style>
 #wrap{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-.nlabel{font-size:11px;fill:var(--ink);pointer-events:none;transition:opacity .55s var(--e-out)}
+.nlabel{font-size:11px;fill:var(--ink);pointer-events:auto;cursor:pointer;transition:opacity .55s var(--e-out)}
 .nlabel.sub{fill:var(--mid);font-size:10px}
+.nlabel.hov{fill:#000;text-decoration:underline}
+.nlabel:focus-visible{outline:none;text-decoration:underline}
+.dim .nlabel:not(.on){pointer-events:auto}
 .nlabel.ser{font-weight:700;font-size:11.5px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .node{cursor:pointer;transition:opacity .55s var(--e-out);outline:none}
 .node .in{transform-box:fill-box;transform-origin:center}
@@ -508,6 +511,12 @@ N.forEach(n=>{
   lab.textContent=n.k==="s"?`${n.n}  ${n.st||n.t}`:(n.st||n.t);
   if(n.k!=="s") lab.style.display="none";
   labEls[n.id]=lab;
+  lab.setAttribute("role","button");lab.setAttribute("tabindex","0");lab.setAttribute("aria-label",`${n.t}の詳細を開く`);
+  lab.addEventListener("click",ev=>{ev.stopPropagation();select(n.id);focusNode(n.id)});
+  lab.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.id)}});
+  lab.addEventListener("pointerenter",ev=>{if(ev.pointerType!=="mouse")return;lab.classList.add("hov");showTip(n,ev)});
+  lab.addEventListener("pointermove",ev=>{if(ev.pointerType==="mouse")moveTip(ev)});
+  lab.addEventListener("pointerleave",()=>{lab.classList.remove("hov");hideTip()});
 });
 const ring=el("circle",{r:20,fill:"none",stroke:"#111","stroke-width":1.2,class:"ring",opacity:0},gNode);
 function showTip(n,ev){tip.innerHTML=`<b>${esc(n.t)}</b><span>${esc(n.a)}・${yl(n.y)}${n.y>0?"年":""}</span>`;tip.classList.add("on");moveTip(ev)}
