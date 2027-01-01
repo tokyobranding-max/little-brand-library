@@ -161,6 +161,7 @@ h3 .c{font-variant-numeric:tabular-nums;color:var(--ink)}
 <div id="wrap"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本の系譜マップ"></svg></div>
 <aside id="side" class="glass" aria-label="本の案内"><div class="pbar" id="pbar"><i></i></div><button class="close" id="close" aria-label="閉じる">×</button><div class="scroller" id="scroller"><div class="pane" id="pane"></div></div></aside>
 <style>
+#wrap{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 .nlabel{font-size:11px;fill:var(--ink);pointer-events:none;transition:opacity .55s var(--e-out)}
 .nlabel.sub{fill:var(--mid);font-size:10px}
 .nlabel.ser{font-weight:700;font-size:11.5px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
@@ -444,6 +445,8 @@ const svg=document.getElementById("map"),wrap=document.getElementById("wrap");
 const SVGNS="http://www.w3.org/2000/svg";
 function el(t,a,p){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
 let zoom=innerWidth<820?0.72:1;
+let PX=0,PY=0;function margins(){PX=Math.round(innerWidth*.55);PY=Math.round(innerHeight*.55);svg.style.margin=`${PY}px ${PX}px`}
+margins();
 function size(){svg.setAttribute("width",(W+PADR)*zoom);svg.setAttribute("height",H*zoom);svg.setAttribute("viewBox",`0 0 ${W+PADR} ${H}`)}
 size();
 const gGrid=el("g",{}),gEdge=el("g",{id:"edges"}),gPath=el("g",{}),gNode=el("g",{id:"nodes"}),gLab=el("g",{id:"labels"});
@@ -673,19 +676,22 @@ document.getElementById("allLabels").addEventListener("click",e=>{labelsAll=!lab
 
 // なめらかな移動
 let scrollAnim=0;
-function glide(left,top,dur=900){const l0=wrap.scrollLeft,t0=wrap.scrollTop,st=performance.now(),id=++scrollAnim;
+function glide(left,top,dur=900){left+=PX;top+=PY;const l0=wrap.scrollLeft,t0=wrap.scrollTop,st=performance.now(),id=++scrollAnim;
   if(FX.reduced){wrap.scrollLeft=left;wrap.scrollTop=top;return}
   (function f(now){if(id!==scrollAnim)return;const k=FX.ease.out(Math.min(1,(now-st)/dur));wrap.scrollLeft=l0+(left-l0)*k;wrap.scrollTop=t0+(top-t0)*k;if(k<1)requestAnimationFrame(f)})(st)}
 function focusNode(id,dur){const n=byId[id];const off=innerWidth>=820&&side.classList.contains("open")?190:0;const offY=innerWidth<820?wrap.clientHeight*.22:0;glide(n.x*zoom-wrap.clientWidth/2+off,n.yy*zoom-wrap.clientHeight/2+offY,dur||900)}
 // なめらかなズーム
 let zTarget=zoom,zRaf=0,zAnchor=null;
 function zoomTo(z,ax,ay){zTarget=Math.max(.35,Math.min(2.4,z));if(ax==null){ax=wrap.clientWidth/2;ay=wrap.clientHeight/2}
-  zAnchor={ax,ay,mx:(wrap.scrollLeft+ax)/zoom,my:(wrap.scrollTop+ay)/zoom};if(!zRaf)zRaf=requestAnimationFrame(zStep)}
+  zAnchor={ax,ay,mx:(wrap.scrollLeft-PX+ax)/zoom,my:(wrap.scrollTop-PY+ay)/zoom};if(!zRaf)zRaf=requestAnimationFrame(zStep)}
 function zStep(){const d=zTarget-zoom;zoom=Math.abs(d)<.002||FX.reduced?zTarget:zoom+d*.16;size();
-  wrap.scrollLeft=zAnchor.mx*zoom-zAnchor.ax;wrap.scrollTop=zAnchor.my*zoom-zAnchor.ay;zRaf=zoom===zTarget?0:requestAnimationFrame(zStep)}
+  wrap.scrollLeft=zAnchor.mx*zoom-zAnchor.ax+PX;wrap.scrollTop=zAnchor.my*zoom-zAnchor.ay+PY;zRaf=zoom===zTarget?0:requestAnimationFrame(zStep)}
 document.getElementById("zi").addEventListener("click",()=>zoomTo(zTarget*1.3));
 document.getElementById("zo").addEventListener("click",()=>zoomTo(zTarget/1.3));
-document.getElementById("zf").addEventListener("click",()=>{const z=Math.min(wrap.clientWidth/(W+40),wrap.clientHeight/H);zoomTo(z,0,0);setTimeout(()=>glide(0,0,700),50)});
+document.getElementById("zf").addEventListener("click",()=>{const pr=innerWidth>=820&&side.classList.contains("open")?400:0,top=innerWidth<820?170:20;
+  const z=Math.max(.3,Math.min((wrap.clientWidth-pr-40)/W,(wrap.clientHeight-top-90)/H));const L1=PX-Math.max(20,(wrap.clientWidth-pr-W*z)/2),T1=PY-top;
+  const z0=zoom,l0=wrap.scrollLeft,t0=wrap.scrollTop,st=performance.now(),id=++scrollAnim;zTarget=z;
+  (function f(now){if(id!==scrollAnim)return;const k=FX.reduced?1:FX.ease.out(Math.min(1,(now-st)/1000));zoom=z0+(z-z0)*k;size();wrap.scrollLeft=l0+(L1-l0)*k;wrap.scrollTop=t0+(T1-t0)*k;if(k<1)requestAnimationFrame(f)})(st)});
 wrap.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=wrap.getBoundingClientRect();zoomTo(zTarget*Math.exp(-e.deltaY*.004),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 (()=>{let d0=0,z0=1;
 wrap.addEventListener("touchstart",e=>{if(e.touches.length===2){const[a,b]=e.touches;d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);z0=zTarget}},{passive:true});
@@ -693,7 +699,7 @@ wrap.addEventListener("touchmove",e=>{if(e.touches.length!==2||!d0)return;e.prev
 wrap.addEventListener("touchend",()=>{d0=0},{passive:true});})();
 // ドラッグ（慣性つき）
 (()=>{let sx,sy,sl,st,down=false,moved=false,vx=0,vy=0,lx,ly,lt;
-wrap.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;scrollAnim++;down=true;moved=false;sx=lx=e.clientX;sy=ly=e.clientY;lt=performance.now();vx=vy=0;sl=wrap.scrollLeft;st=wrap.scrollTop});
+wrap.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.button!==0)return;scrollAnim++;down=true;moved=false;sx=lx=e.clientX;sy=ly=e.clientY;lt=performance.now();vx=vy=0;sl=wrap.scrollLeft;st=wrap.scrollTop});
 addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;wrap.classList.add("drag");hideTip()}wrap.scrollLeft=sl-dx;wrap.scrollTop=st-dy;
   const now=performance.now(),dt=Math.max(1,now-lt);vx=.8*((lx-e.clientX)/dt)+.2*vx;vy=.8*((ly-e.clientY)/dt)+.2*vy;lx=e.clientX;ly=e.clientY;lt=now});
 addEventListener("pointerup",()=>{if(!down)return;down=false;wrap.classList.remove("drag");
@@ -701,6 +707,10 @@ addEventListener("pointerup",()=>{if(!down)return;down=false;wrap.classList.remo
   (function f(){if(id!==scrollAnim)return;wrap.scrollLeft+=px;wrap.scrollTop+=py;px*=.94;py*=.94;if(Math.abs(px)+Math.abs(py)>.3)requestAnimationFrame(f)})()});
 wrap.addEventListener("click",e=>{if(moved){e.stopPropagation();moved=false}},true);})();
 
+// キーボードで移動（矢印）・ダブルクリックで拡大
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea,button,[role=button],aside"))return;const d=e.shiftKey?480:200,m={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(!m)return;e.preventDefault();glide(wrap.scrollLeft-PX+m[0],wrap.scrollTop-PY+m[1],500)});
+wrap.addEventListener("dblclick",e=>{if(e.target.closest(".node"))return;const r=wrap.getBoundingClientRect();zoomTo(zTarget*(e.shiftKey?1/1.6:1.6),e.clientX-r.left,e.clientY-r.top)});
+addEventListener("resize",()=>{const cx=wrap.scrollLeft-PX,cy=wrap.scrollTop-PY;margins();wrap.scrollLeft=cx+PX;wrap.scrollTop=cy+PY});
 // ボタンの手ざわり（押すと縮み、離すと弾む）
 function press(b){if(b.dataset.pr)return;b.dataset.pr=1;
   b.addEventListener("pointerdown",()=>{if(FX.animate&&!FX.reduced)FX.animate(b,{scale:.95},{type:"spring",stiffness:600,damping:30});else b.style.transform="scale(.96)"});
@@ -724,7 +734,7 @@ function boot(){
   }
 }
 intro();if(innerWidth>=820)openSide();
-requestAnimationFrame(()=>{wrap.scrollLeft=xOf(1930)*zoom-40;wrap.scrollTop=0});
+requestAnimationFrame(()=>{wrap.scrollLeft=xOf(1930)*zoom-40+PX;wrap.scrollTop=PY-(innerWidth<820?170:20)});
 let booted=false;function bootOnce(){if(booted)return;booted=true;boot()}
 window.addEventListener("fx-ready",bootOnce);setTimeout(bootOnce,1500);
 </script>
