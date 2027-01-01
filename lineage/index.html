@@ -45,6 +45,8 @@ number-flow{--number-flow-char-height:1em}
 .lk .r:last-child i{background:#777}
 .lk .ar{font-size:10px;color:#aaa;padding-left:4px}
 .lk.kwo{background:#fafafa;color:#555}
+
+#labels .nlabel.cls{fill:#111;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
 </style>
 <header class="top glass">
   <small>小さなブランド図書館｜もうひとつの本棚</small>
@@ -880,10 +882,165 @@ N.forEach(n=>{if(!KEY[n.id])console.warn("KEY missing",n.id)});
 // テーマの糸にも古典を足す
 const BT2={rongo:["rinen"],roshi:["seiri","nihon"],kyoen:["bi"],kokka:["kigo"],shigaku:["mono"],nico:["why"],tsure:["nihon","bi"],fushi:["nihon","fan"],gorin:["senryaku"],pensee:["why"],ethica:["jiritsu"],eitai:["shisan"],baigan:["rinen"],hume:["bi"],smith:["fan"],kokufu:["kanri"],kant:["bi"],lebon:["kioku"],veb:["kigo"],simmel:["kigo"],weber:["rinen"],nishida:["anmoku"],shibu:["rinen"],lipp:["kioku"],heid:["tsukau"],dewey:["taiken"],zen:["nihon"],osb:["idea"],maslow:["why"],druck:["tsukau","rinen"],pack:["kigo","media"],galb:["kigo"],boor:["media","kigo"],levitt:["tsukau"],mhop:["data"],mber:["media","kioku"],mbar:["kigo","mono"],mree:["kioku"],mogi:["shisan"],maak96:["shisan"],mkel:["shisan","kioku"],mpine:["taiken"],msch:["taiken"],mkle:["kigo"],mholt:["mono","kigo"],mlin:["taiken"],mkot:["why","rinen"]};
 
+// ========== 古典哲学の増補 ==========
+[
+// id, 流れ, 書名, 著者, 年, テーマ, ブランドの系譜での位置
+["herak",3,"ヘラクレイトス断片","ヘラクレイトス",-500,"rinen","変わり続けるものが、なぜ「同じもの」でいられるのか。ブランドの同一性をめぐる最初の問い"],
+["gorg",7,"ゴルギアス","プラトン",-385,"kotoba","説得の技術は、真実を伝えるのか、喜ばせるだけなのか。広告批判の原点"],
+["phaid",9,"パイドロス","プラトン",-370,"media kotoba","書き言葉は記憶と対話を弱らせる。新しいメディアへの最初の批判"],
+["metaph",3,"形而上学","アリストテレス",-340,"why toi","「それは何であるか」という本質への問い。ブランドの核を問うことの原型"],
+["moshi",0,"孟子","孟子",-300,"rinen","利益より先に仁義を問う。理念を先に置く考え方"],
+["soshi",6,"荘子","荘子",-295,"anmoku seiri","料理人の刀さばきに見る身体の知と、役に立たないものの価値"],
+["epik",5,"エピクロス 教説と手紙","エピクロス",-290,"seiri","必要な欲望と、むなしい欲望を分ける。足るを知る消費の哲学"],
+["kanpi",8,"韓非子","韓非",-240,"kanri","人の善意ではなく、法と仕組みで組織を動かす"],
+["cicero",0,"義務について","キケロ",-44,"rinen","道徳的な正しさと利益は対立しない、という西洋側の議論"],
+["seneca",0,"人生の短さについて","セネカ",49,"why","人生は短いのではなく、浪費されている。時間の使い方の哲学"],
+["longi",6,"崇高について","伝ロンギノス",60,"bi kotoba","人を説得するのではなく、圧倒する言葉の力"],
+["epikt",0,"人生談義（語録）","エピクテトス",108,"why jiritsu","自分次第のものと、そうでないものを分ける"],
+["chuuron",1,"中論","龍樹（ナーガールジュナ）",200,"kigo","ものは単独では存在せず、関係の中で成り立つという「空」の思想"],
+["plotin",6,"エネアデス","プロティノス",270,"bi","美は部分の釣り合いだけでは説明できない。美の背後にある「一なるもの」"],
+["august",7,"告白","アウグスティヌス",400,"kotoba kioku","記憶と時間、そして言葉を覚える過程を、自分の内側から語った"],
+["dogen",6,"正法眼蔵","道元",1253,"nihon anmoku","修行とさとりを分けない。日々の行いそのものに本質が現れる"],
+["tanni",0,"歎異抄","唯円",1300,"why nihon","自力のはからいを手放す、親鸞の言葉の記録"],
+["denshu",0,"伝習録","王陽明",1518,"rinen anmoku","知ることと行うことは一つという「知行合一」"],
+["machia",2,"君主論","マキャヴェリ",1532,"senryaku","人は実像よりも、見え方で判断する。評判の戦略論"],
+["montai",7,"エセー","モンテーニュ",1580,"toi","自分自身を題材に、試しながら考える文章の形"],
+["bacon",4,"ノヴム・オルガヌム","フランシス・ベーコン",1620,"data","思い込み（イドラ）を取りのぞき、観察と実験から考える"],
+["locke",3,"人間知性論","ジョン・ロック",1689,"kioku","人の同一性は、意識と記憶のつながりにある。観念の「連合」も論じた"],
+["hume2",4,"人間本性論","デイヴィッド・ヒューム",1739,"kioku data","観念は、似ている・近い・原因と結果、の関係で結びつく。ブランド連想の遠い源流"],
+["rousseau",5,"人間不平等起原論","ジャン＝ジャック・ルソー",1755,"kigo","人と比べて自分の価値を測る心が、社会の中で生まれる"],
+["burke",6,"崇高と美の観念の起原","エドマンド・バーク",1757,"bi taiken","美しいものと、おそろしくも引きつけられるもの（崇高）を分けた"],
+["shibun",6,"紫文要領","本居宣長",1763,"nihon bi","「もののあはれ」。ものに触れて心が動くことを、物語の本質とした"],
+["kant1",4,"純粋理性批判","イマヌエル・カント",1781,"toi","私たちは世界をそのままではなく、自分の側の枠組みを通して知る"],
+["kant2",0,"道徳形而上学の基礎づけ","イマヌエル・カント",1785,"rinen tsukau","人を手段としてだけでなく、目的として扱う"],
+["schiller",6,"人間の美的教育について","フリードリヒ・シラー",1795,"bi sozo","理性と感性をつなぐ「遊び」と美の力"],
+["hegel",3,"精神現象学","G・W・F・ヘーゲル",1807,"kigo","自己は、他者に認められることで自己になる。「承認」の哲学"],
+["schop",5,"意志と表象としての世界","アルトゥール・ショーペンハウアー",1819,"why","満たされない苦しみと、満たされた退屈のあいだを揺れる欲望"],
+["kierke",9,"現代の批判","セーレン・キェルケゴール",1846,"media","新聞が「公衆」という、実体のない集団をつくり出す"],
+["mill",8,"自由論","J・S・ミル",1859,"jiritsu","多数派と慣習の圧力から、個性を守る"],
+["marx",1,"資本論 第1巻","カール・マルクス",1867,"kigo","商品が、人と人の関係を隠して不思議な力を帯びる「物神性」"],
+["nietz1",6,"悲劇の誕生","フリードリヒ・ニーチェ",1872,"bi sozo","秩序のアポロンと、陶酔のディオニュソス。芸術を生む2つの力"],
+["nietz2",0,"偶像の黄昏","フリードリヒ・ニーチェ",1889,"why","古い価値をハンマーで叩いて確かめる。「なぜ」を持つ者の強さ"],
+["james",4,"プラグマティズム","ウィリアム・ジェイムズ",1907,"data","考えの意味は、それが実際にもたらす違いで確かめる"],
+["berg",9,"創造的進化","アンリ・ベルクソン",1907,"media sozo","生命は、あらかじめ決まらない創造の流れとして進化する"],
+["sartre",0,"存在と無","ジャン＝ポール・サルトル",1943,"jiritsu why","人は自分が何者かを、自分の選択でつくっていく"],
+["merleau",5,"知覚の現象学","モーリス・メルロ＝ポンティ",1945,"taiken anmoku","世界は、頭より先に身体を通して経験される"],
+["adorno",9,"啓蒙の弁証法","ホルクハイマー、アドルノ",1947,"media kigo","文化が大量生産品になる「文化産業」への批判"]
+].forEach(r=>{N.push({id:r[0],k:"c",sh:r[1],t:r[2],a:r[3],y:r[4]});BT2[r[0]]=r[5].split(" ");KEY[r[0]]=r[6]});
+[
+["gorg","kokka","infl","同じプラトンが、言葉と像のまやかしを問う","弁論術は、迎合の技術ではないか","洞窟の影を本物と思いこむ人々"],
+["rhet","gorg","infl","プラトンの弁論術批判に対し、アリストテレスは弁論術を「技術」として立て直した","説得の手段を見つけ出す、ひとつの技術","弁論術は本当の技術ではない、という批判"],
+["pack","gorg","infl","説得の技術への不信は、古代から続く","欲望に働きかける広告への告発","相手を喜ばせるだけの説得への批判"],
+["s27","phaid","infl","新しいメディアは、人の記憶と感覚を変える","メディアは感覚の使い方を変える","文字は記憶を弱らせる、というエジプト王の話"],
+["x50","phaid","infl","新しい技術と、どう距離を取るか","テクノロジーの使い方を自分で選び直す","便利な文字が、覚える力を奪うという心配"],
+["metaph","herak","infl","変化するものの中に、変わらないものを探す","変わらずに残る「実体」と本質","万物は流れる、という見方"],
+["s28","herak","infl","変わるものと、変わらないもの","基本理念を守りながら、進歩を促す","流れ続けるのに、同じ川と呼ばれる"],
+["s5","metaph","infl","「それは何か」を、最初に問う","ブランドの核を言葉で定める","ものをそのものにしている「本質」への問い"],
+["heid","metaph","ref","ハイデガーは、アリストテレス以来の「存在」の問いを立て直した","「存在する」とはどういうことか、を問い直す","存在を、存在として問う学問"],
+["moshi","rongo","ref","孟子は、孔子の教えを受けつぐ者を自任した","仁と義を並べて説く","人への思いやりとしての「仁」"],
+["shibu","moshi","infl","利益と道義の順番を問う","道徳と経済の両立","利を先にせず、仁義を先にする"],
+["smith","moshi","infl","人に備わる「思いやり」から、道徳を考える","他人の感情を想像する「共感」","幼い子を助けようとする「惻隠の心」"],
+["soshi","roshi","ref","荘子は、老子の思想とともに道家の柱となった","役に立たない木だからこそ長く生きる「無用の用」","空っぽだからこそ働く「無の用」"],
+["s9","soshi","infl","言葉では渡しきれない、身体の知","語れる以上のことを知っている","車輪づくりの職人が、手の加減は口で伝えられないと語る話"],
+["epik","herak","infl","自然の見方から、生き方を考える","自然を知って、不安から自由になる","自然の変化を貫くことわりを探す"],
+["konmari","epik","infl","持つものを選び直す","ときめくものだけを残す","自然で必要な欲望だけを満たす"],
+["hom","kanpi","infl","善意に頼らず、仕組みで組織を動かす","成果を測る指標と面談の仕組み","法と、臣下の働きを確かめる術"],
+["s35","kanpi","infl","ルールで動かすか、信頼で動かすか","ルールを減らし、自由と責任に任せる","ルールと賞罰で統治する"],
+["cicero","nico","infl","徳のある生き方を、社会の務めとして考える","役割に応じた「義務」","徳は、行いの習慣で身につく"],
+["shibu","cicero","infl","東西で、正しさと利益の一致が論じられた","論語と算盤は一致する","道徳的に正しいものと有益なものは、食い違わない"],
+["hima","seneca","infl","ひまな時間を、どう生きるか","暇と退屈を分けて考える","多忙な人ほど、自分の人生を生きていない"],
+["x20","seneca","infl","奪われた時間を、取りもどす","時間どろぼうに時間を奪われる人々","財産は守るのに、時間は惜しまず人に渡してしまう"],
+["epikt","x18","infl","ソクラテスを、生き方の手本にする","自分次第のものに集中する","死を前にしても、自分の務めを曲げない"],
+["x19","epikt","ref","マルクス・アウレリウスは、エピクテトスの書に出会えたことを感謝している","第1巻の、師への感謝","自分次第のものと、そうでないものの区別"],
+["longi","rhet","infl","説得から、心を圧倒する表現へ","聞き手を我を忘れた状態へ導く","聞き手を説得する3つの手段"],
+["burke","longi","infl","「崇高」という考えを受けつぐ","おそれと結びついた崇高","言葉が生む崇高"],
+["kant","burke","ref","カントは、バークの崇高論を名指しで取り上げた","崇高は、対象ではなく私たちの心の側にある","崇高と美を、心と身体の反応から説明する"],
+["plotin","kyoen","infl","プラトンの「美のはしご」を受けつぐ","感覚の美から、魂の美、一なるものへ","一つの体の美から、美そのものへ"],
+["zen","chuuron","infl","大乗仏教の「空」が、禅の背景にある","禅の美意識と、余白","空＝それだけで成り立つものはない"],
+["saus","chuuron","infl","関係の中で意味が決まる、という似た発想（直接の影響ではなく比較）","記号の価値は、ほかとの違いで決まる","ものは、ほかとの関係で成り立つ"],
+["s14","august","ref","『哲学探究』は、『告白』の引用から始まる","言葉は物の名前だ、という見方への批判","幼い自分が、ものの名を覚えていく場面"],
+["heid","august","ref","ハイデガーは、時間論でアウグスティヌスにふれている","人間の存在を、時間から理解する","時間とは何か、という第11巻の問い"],
+["zen","dogen","infl","禅の実践が、日本の文化に根づく","禅と、日本の芸道","坐禅と、日々の作法の重視"],
+["s9","dogen","infl","知は、やってみることの中にある（編集部の解釈）","身体に住みこむように知る","修行とさとりは一つ"],
+["nishida","tanni","infl","西田は、親鸞の思想に深い関心を寄せた","主観と客観が分かれる前の経験","自力のはからいを離れる"],
+["denshu","moshi","infl","孟子の「良知」を、陽明学の中心に置いた","良知を発揮する「致良知」","学ばなくても備わる「良知」"],
+["s18","denshu","infl","知識と行動を切り離さない","実践を通じて知識を身につける「内面化」","知行合一"],
+["machia","sonshi","infl","争いを、理想ではなく現実から考える","運と力量で、情勢に向きあう","情報と状況から、勝ち方を決める"],
+["mber","machia","infl","人々の目に、どう映るかを設計する","世論を組織的に形づくる","君主は、徳があるように見えることが大切"],
+["pensee","montai","ref","パスカルは、モンテーニュを名指しで論じた","人間の偉大さと、みじめさ","自分をさらけ出して描く文章"],
+["originals","montai","infl","試しに書き、考え続ける","たくさん試すことから独創が出る","「エセー」は「試み」という意味"],
+["hoho","montai","infl","疑うことから、考え始める","すべてを疑い、確かなものを探す","「私は何を知っているか」という問い"],
+["s21","bacon","infl","思い込みより、観察を優先する","マーケティングの通説を、データで確かめる","頭の中の偏見「イドラ」を取りのぞく"],
+["fast","bacon","infl","人の判断のくせを、分類する","ヒューリスティックとバイアス","4つのイドラ"],
+["mhop","bacon","infl","実験で確かめてから、先へ進む","クーポンで広告の効果を測る","観察と実験にもとづく帰納"],
+["locke","hoho","infl","知識の出発点を問い直す","知識は経験から来る","理性による確かな知識"],
+["hume2","locke","ref","ヒュームは、ロックの経験論を受けつぎ、先へ進めた","観念が結びつく3つの原理","観念は経験から来る"],
+["s4","hume2","infl","ブランドも「連想」で記憶される","ブランド連想","似ている・近い・因果による観念の結びつき"],
+["mkel","locke","infl","記憶のつながりが、そのものらしさをつくる","記憶の中の、ブランド知識のネットワーク","意識と記憶が支える人格の同一性"],
+["smith","hume2","infl","友人ヒュームの「共感」の議論を、練り直した","想像の中で、相手の立場に立つ","感情が人から人へ伝わる「共感」"],
+["veb","rousseau","infl","人は、ほかの人の目を気にして生きる","見せるための消費","他人の評価の中に、自分の存在を感じる"],
+["rousseau","seneca","infl","文明の中で、人は何を失うのか","自然の状態からの離れ","外のものに追われ、自分を失う人々"],
+["iki","shibun","infl","日本の感じ方を、理論の言葉にする","「いき」を構造として分析する","「もののあはれ」を言葉で説明する"],
+["emo","shibun","infl","ものに触れて、心が動く（編集部の解釈）","感情に届くデザイン","ものに触れて動く心"],
+["kant1","hume2","infl","ヒュームの因果論が、カントを揺さぶった","因果は、私たちの側の枠組み","因果は、くり返しから生まれる習慣"],
+["lipp","kant1","infl","人は、自分の枠組みを通して世界を見る（編集部の解釈）","頭の中の絵＝ステレオタイプ","経験を成り立たせる、認識の形式"],
+["kant","kant1","ref","カント自身の「三批判書」の第1と第3","自然と自由をつなぐ判断力","理性にできることの限界"],
+["mkot","kant2","infl","消費者を、まるごとの人間として見る","マインドとハートと精神を持つ人間","人を目的として扱う"],
+["s24","kant2","infl","人のほうを中心に置く（編集部の解釈）","人間中心のデザイン","人は手段ではなく、目的"],
+["schiller","kant","ref","シラーは、カントの原理にもとづくと冒頭で述べている","感性と理性を結ぶ「遊戯衝動」","構想力と悟性の自由な戯れ"],
+["flow","schiller","infl","遊びの中で、人は十全になる","楽しさに没頭するフロー","人は遊ぶときにだけ、完全に人間である"],
+["s3","schiller","infl","美を、教育の中心に置く","経営者が美意識を鍛える","美による人間の教育"],
+["hegel","kant1","ref","ヘーゲルは、カントの認識論を批判して先へ進もうとした","意識が経験を通じて成長する","知る前に、知る力の限界を調べる"],
+["dist","hegel","infl","人は、認められるために違いをつくる","ほかの人との違いを示す趣味","承認をめぐる戦い"],
+["s30","hegel","infl","認めあう関係が、絆になる","ファンと企業の、支えあう関係","互いに認めあう自己"],
+["schop","kant1","ref","ショーペンハウアーは、カントを出発点とし、付録で批判した","世界は「私の表象」である","現象と物自体の区別"],
+["galb","schop","infl","欲望は、満たしても終わらない","生産が、次の欲望をつくり出す","満たされても、すぐ次を求める意志"],
+["hima","schop","infl","苦しみと退屈のあいだ","退屈から気晴らしへ向かう人","人生は、苦痛と退屈のあいだを揺れる振り子"],
+["boor","kierke","infl","メディアが、中身のない現実をつくる","報道のためにつくられる「疑似イベント」","新聞がつくる、実体のない「公衆」"],
+["heid","kierke","infl","周りに合わせて生きる人間への批判","誰でもない「世人（ダス・マン）」","一人ひとりをならす「水平化」"],
+["originals","mill","infl","人と違うことの価値","流れに逆らう人が、世界を動かす","個性は、幸福と進歩の要素"],
+["s35","mill","infl","自由が、よい判断を育てる","自由と責任の文化","自分で選ぶことで、人の力は育つ"],
+["marx","kokufu","ref","マルクスは、スミスの経済学を批判的に検討した","労働がつくる商品の価値","分業と、商品の価値"],
+["marx","hegel","infl","ヘーゲルの弁証法を、経済の分析に生かした","商品から始まり、矛盾を通って展開する","矛盾を通って進む弁証法"],
+["shohi","marx","infl","物の価値を、生産から記号へ読みかえた","使用価値より、記号としての価値","使用価値と交換価値"],
+["mkle","marx","infl","ロゴの裏にある労働を見る","ブランドの陰の、海外工場の労働","商品が、つくった人の労働を見えなくする"],
+["nietz1","schop","ref","若いニーチェは、ショーペンハウアーの芸術論を下敷きにした","陶酔の芸術としての音楽","意志を直接あらわす音楽"],
+["s29","nietz1","infl","論理だけでは、新しいものは生まれない","直感と論理を行き来する","陶酔と秩序、2つの力の結びつき"],
+["yoru","nietz2","ref","フランクルは、ニーチェの「なぜ」の言葉を引いている","生きる意味が、人を支える","生きる「なぜ」を持つ者は、ほとんどの「どのように」に耐える"],
+["s1","nietz2","infl","「なぜ」が、人を動かし続ける","WHYから始める","生きる「なぜ」を持つ強さ"],
+["dewey","james","infl","同じプラグマティズムの流れ","芸術を、生きた経験として見る","経験の中で考えを確かめる"],
+["lean","james","infl","正しさは、試した結果で決まる","仮説を、実際の顧客で検証する","真理は、実際の働きで確かめられる"],
+["nishida","james","ref","西田は、ジェイムズの経験論を手がかりにした","純粋経験","経験をそのまま出発点にする"],
+["s36","berg","infl","進化を、創造の流れとして見る","技術も、生命のように進化する","生命の躍動（エラン・ヴィタール）"],
+["nishida","berg","infl","生きた流れとしての経験","分けられる前の経験","分割できない、時間の流れ"],
+["sartre","heid","ref","サルトルは、ハイデガーの存在論と向き合って書いた","人間は、自分を未来へ投げかける存在","自分の可能性へ向かう存在"],
+["jiyu","sartre","infl","同じころに、自由の重さを描いた","自由の孤独から逃げたくなる","自由から目をそらす「自己欺瞞」"],
+["merleau","heid","infl","世界の中にいる存在を、身体から考える","世界に住みつく身体","世界内存在"],
+["s9","merleau","infl","道具や身体に「住みこむ」知","杖の先で、世界を感じ取る","杖が、身体の一部になる"],
+["mlin","merleau","infl","五感は、ばらばらではなく一つの経験になる","五感を組みあわせたブランド","感覚どうしが通じあう知覚"],
+["gibson","merleau","infl","知覚を、身体の動きとともに考える","動きながら環境を知覚する","身体が、世界への通路になる"],
+["adorno","fukusei","infl","複製技術の時代の文化を、逆の側から見る","文化産業は、人を受け身にする","複製は、芸術を多くの人に開く"],
+["mkle","adorno","infl","文化が、企業に覆われることへの批判","ブランドが文化の場を占める","文化産業"],
+["shohi","adorno","infl","消費社会が、選んでいるつもりの人をつくる","個性も、記号として売られる","見せかけの個性"]
+].forEach(r=>{E.push(r.slice(0,4));lk(r[0],r[1],r[4],r[5])});
+// 書籍の中の参照と確かめられないものは「解釈」に直す
+E.forEach(e=>{if(e[0]==="s18"&&e[1]==="nishida"){e[2]="infl";e[3]="野中は後の論文で、西田の「場所」をもとに「場（ba）」を論じた"}
+ if(e[0]==="kokufu"&&e[1]==="smith")e[2]="infl"});
+lk("s18","nishida","知識は、人どうしの関係と経験から生まれる","主観と客観が分かれる前の「純粋経験」");
+PATHS.unshift(
+{id:"ph1",t:"西洋哲学からブランドへ",d:"本質とは何か、人は何を通して世界を見るのか。古代ギリシャから近代哲学を通り、「頭の中の絵」とポジショニングへ。",ids:["herak","metaph","hoho","locke","hume2","kant1","lipp","s22"]},
+{id:"ph2",t:"東洋思想からブランドへ",d:"空、無用の用、知行合一。東洋の思想が、日本の美意識と「空っぽ」のデザインへ流れこむ。",ids:["rongo","roshi","soshi","chuuron","dogen","denshu","nishida","zen","s2"]},
+{id:"ph3",t:"欲望と承認の哲学",d:"人はなぜ、必要以上のものを欲しがるのか。足るを知る哲学から、比べる心、承認、商品の魔力、そして記号の消費へ。",ids:["epik","rousseau","hegel","schop","marx","veb","shohi","s30"]},
+{id:"ph4",t:"「なぜ」の哲学",d:"目的を問うアリストテレスから、ストア派、ニーチェ、フランクルを通って、WHYから始めるブランドへ。",ids:["nico","epikt","x19","kant2","nietz2","yoru","s1"]}
+);
+E.forEach(e=>{if(!N.some(n=>n.id===e[0])||!N.some(n=>n.id===e[1]))console.warn("edge?",e[0],e[1])});
+PATHS.forEach(p=>p.ids.forEach(i=>{if(!N.some(n=>n.id===i))console.warn("path?",p.id,i)}));
+const ALWAYS=n=>n.k==="s"||n.k==="c";
+
 // ---------- 配置 ----------
-const NB=SHELVES.length,W=2000,TOP=150,BAND=100,H=TOP+BAND*NB+150,PADR=420;
+const NB=SHELVES.length,W=2780,TOP=150,BAND=100,H=TOP+BAND*NB+150,PADR=420;
 const X0=190;
-function xOf(y){ if(y<0) return X0+(y+600)/600*90; if(y<1600) return X0+90+y/1600*90; if(y<1900) return X0+180+(y-1600)/300*170; if(y<1950) return X0+350+(y-1900)/50*240; if(y<1990) return X0+590+(y-1950)/40*260; return X0+850+(y-1990)/36*(W-X0-850-240); }
+function xOf(y){ if(y<0) return X0+(y+600)/600*390; if(y<1600) return X0+390+y/1600*280; if(y<1900) return X0+670+(y-1600)/300*460; if(y<1950) return X0+1130+(y-1900)/50*240; if(y<1990) return X0+1370+(y-1950)/40*260; return X0+1630+(y-1990)/36*(W-X0-1630-240); }
 const byId={};N.forEach(n=>{byId[n.id]=n;if(CV[n.id])n.cv="../covers/"+CV[n.id]});
 const LANES=[0,-30,30,-15,15,-44,44,-8,8,-37,37,-22,22];
 for(let s=0;s<NB;s++){
@@ -891,7 +1048,7 @@ for(let s=0;s<NB;s++){
   const placed=[];
   arr.forEach(n=>{
     n.x=xOf(n.y);
-    const lw=n.k==="s"?((n.st||n.t).length*11.5+40):30;
+    const lw=n.k==="s"?((n.st||n.t).length*11.5+40):n.k==="c"?((n.st||n.t).length*10.5+22):30;
     let lane=0;
     for(let i=0;i<LANES.length;i++){ if(!placed.some(p=>p.lane===i&&n.x-p.x<p.lw)){lane=i;break} lane=i; }
     n.lane=lane;n.lw=lw;placed.push(n);
@@ -1020,13 +1177,13 @@ N.forEach(n=>{
   el("circle",{cx:n.x,cy:n.yy,r:14,fill:"transparent"},g);
   g.addEventListener("click",ev=>{ev.stopPropagation();select(n.id)});
   g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.id)}});
-  g.addEventListener("pointerenter",ev=>{if(ev.pointerType!=="mouse")return;if(FX.animate&&!FX.reduced)FX.animate(inner,{scale:1.4},{type:"spring",stiffness:420,damping:16});showTip(n,ev);if(!labelsAll&&n.k!=="s")labEls[n.id].style.display=""});
+  g.addEventListener("pointerenter",ev=>{if(ev.pointerType!=="mouse")return;if(FX.animate&&!FX.reduced)FX.animate(inner,{scale:1.4},{type:"spring",stiffness:420,damping:16});showTip(n,ev);if(!labelsAll&&!ALWAYS(n))labEls[n.id].style.display=""});
   g.addEventListener("pointermove",ev=>{if(ev.pointerType==="mouse")moveTip(ev)});
-  g.addEventListener("pointerleave",()=>{if(FX.animate&&!FX.reduced)FX.animate(inner,{scale:1},{type:"spring",stiffness:300,damping:18});hideTip();if(!labelsAll&&n.k!=="s"&&!(curSet&&curSet.has(n.id)))labEls[n.id].style.display="none"});
+  g.addEventListener("pointerleave",()=>{if(FX.animate&&!FX.reduced)FX.animate(inner,{scale:1},{type:"spring",stiffness:300,damping:18});hideTip();if(!labelsAll&&!ALWAYS(n)&&!(curSet&&curSet.has(n.id)))labEls[n.id].style.display="none"});
   nodeEls[n.id]=g;
-  const lab=el("text",{x:n.x+(n.cv?(n.k==="s"?14:10):(n.k==="s"?9:7)),y:n.yy+3.5,class:"nlabel"+(n.k==="s"?" ser":" sub")},gLab);
+  const lab=el("text",{x:n.x+(n.cv?(n.k==="s"?14:10):(n.k==="s"?9:7)),y:n.yy+3.5,class:"nlabel"+(n.k==="s"?" ser":n.k==="c"?" sub cls":" sub")},gLab);
   lab.textContent=n.k==="s"?`${n.n}  ${n.st||n.t}`:(n.st||n.t);
-  if(n.k!=="s") lab.style.display="none";
+  if(!ALWAYS(n)) lab.style.display="none";
   labEls[n.id]=lab;
   lab.setAttribute("role","button");lab.setAttribute("tabindex","0");lab.setAttribute("aria-label",`${n.t}の詳細を開く`);
   lab.addEventListener("click",ev=>{ev.stopPropagation();select(n.id);focusNode(n.id)});
@@ -1048,7 +1205,7 @@ const pane=document.getElementById("pane"),side=document.getElementById("side"),
 function kind(n){return n.k==="s"?`連載 第${n.n}冊`:n.k==="a"?"アワセヨミ・論点の本":n.k==="b"?"本棚の本（棚の本）":n.k==="c"?"古典（ブランドの根っこ）":n.k==="m"?"ブランド史の節目の本":"図書館の外の本"}
 const TAG={ref:"参照",infl:"影響",ronten:"論点",awase:"アワセヨミ",kw:"テーマ"};
 function thumb(n){return n.cv?`<img class="th" src="${n.cv}" alt="">`:`<span class="th none"></span>`}
-function syncLabels(){N.forEach(n=>{if(n.k==="s")return;labEls[n.id].style.display=(labelsAll||(curSet&&curSet.has(n.id)))?"":"none"})}
+function syncLabels(){N.forEach(n=>{if(ALWAYS(n))return;labEls[n.id].style.display=(labelsAll||(curSet&&curSet.has(n.id)))?"":"none"})}
 function dimTo(set,edges){
   svg.classList.add("dim");
   svg.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));
@@ -1261,7 +1418,7 @@ function boot(){
   }
 }
 intro();if(innerWidth>=820)openSide();
-requestAnimationFrame(()=>{wrap.scrollLeft=xOf(1930)*zoom-40+PX;wrap.scrollTop=PY-(innerWidth<820?170:20)});
+requestAnimationFrame(()=>{wrap.scrollLeft=(innerWidth<820?xOf(-500)*zoom-60:xOf(-500)*zoom-360)+PX;wrap.scrollTop=PY-(innerWidth<820?170:20)});
 let booted=false;function bootOnce(){if(booted)return;booted=true;boot()}
 window.addEventListener("fx-ready",bootOnce);setTimeout(bootOnce,1500);
 </script>
