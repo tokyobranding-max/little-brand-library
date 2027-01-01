@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ブランドの系譜｜小さなブランド図書館</title>
+<title>ブランディングの系譜｜小さなブランド図書館</title>
 <meta name="claude:search" content="ブランドにまつわる本の系譜を、刊行年とブランド論の10の流れの上に描いたネットワーク図。白地に黒い点と細い線、本の表紙で、本どうしの参照・影響・論点・アワセヨミのつながりを示す。ガラスのような半透明のパネルで、本を押すと上流と下流の本、原著と邦訳の年、時代背景が見られ、系譜の道を自動でたどることもできる。読書マップ、引用ネットワーク、年表。">
 <style>:root{color-scheme:light;--ink:#111;--mid:#666;--soft:#999;--bg:#fff;--e-out:cubic-bezier(.16,1,.3,1);--e-io:cubic-bezier(.65,0,.35,1);--glass:rgba(255,255,255,.58);--glass-b:rgba(255,255,255,.75);--shadow:0 12px 40px rgba(17,17,17,.12),0 2px 6px rgba(17,17,17,.06)}*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}button{font:inherit;color:inherit}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.glass{position:relative;background:rgba(255,255,255,.96);border:1px solid #ececec;box-shadow:0 6px 20px rgba(17,17,17,.10)}</style>
 </head>
@@ -12,7 +12,7 @@
 <style>#wrap{position:fixed;inset:0;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch;cursor:grab;scrollbar-width:none}#wrap::-webkit-scrollbar{display:none}#wrap.drag{cursor:grabbing}svg#map{display:block}.top{position:fixed;left:16px;top:16px;z-index:6;border-radius:20px;padding:16px 20px 14px;max-width:min(520px,calc(100vw - 32px))}.top small{display:block;font-size:11px;color:var(--mid);letter-spacing:.06em}.top h1{margin:4px 0 2px;font-size:26px;letter-spacing:.04em;line-height:1.15;font-weight:800}.top p{margin:4px 0 0;font-size:12.5px;color:var(--mid)}.stats{display:flex;gap:18px;margin-top:10px}.stat{font-size:11px;color:var(--mid);line-height:1.2}.stat b{display:block;font-size:20px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}.bkey{margin:12px 0 4px;padding:10px 12px;border-left:3px solid #111;background:#f6f6f6;font-size:13px;line-height:1.7}.bkey span{display:block;font-size:10px;letter-spacing:.08em;color:#888;margin-bottom:2px}.lk{display:grid;gap:2px;margin-top:6px;padding:7px 9px;border-radius:8px;background:#f4f4f4;font-size:11.5px;line-height:1.55;color:#222}.lk .r i{font-style:normal;font-size:10px;color:#fff;background:#111;border-radius:4px;padding:0 5px;margin-right:6px}.lk .r:last-child i{background:#777}.lk .ar{font-size:10px;color:#aaa;padding-left:4px}.lk.kwo{background:#fafafa;color:#555}#labels .nlabel.cls{fill:#111;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}</style>
 <header class="top glass">
   <small>小さなブランド図書館｜もうひとつの本棚</small>
-  <h1 id="ttl">ブランドの系譜</h1>
+  <h1 id="ttl">ブランディングの系譜</h1>
   <p class="shiny">ブランドの考え方は、2500年前から続いている。</p>
   <div class="stats" aria-label="この地図の数字">
     <div class="stat"><b><span class="nf" data-v="0" id="stBooks">0</span></b>冊の本</div>
@@ -48,7 +48,7 @@
   <div class="hd">${i.cv?`<img class="cov" src="${i.cv}" alt="">`:'<div class="cov none">表紙なし</div>'}<div><h2>『${esc(i.t)}』</h2><div class="au">${esc(i.a)}${i.ls?`（${i.ls}）`:""}</div></div></div>
   ${(BT[i.id]||[]).length?`<div class="ths"><span>テーマ</span>${BT[i.id].map(d=>`<button class="thc" data-th="${d}">${TH[d]}</button>`).join("")}</div>`:""}
   <dl><dt>${i.y>0&&i.y<1900?"刊行":"原著の刊行"}</dt><dd>${yl(i.y)}${i.y>0?"年":""}</dd>${o}${r}</dl>
-  ${KEY[i.id]?`<div class="bkey"><span>ブランドの系譜での位置</span>${esc(KEY[i.id])}</div>`:""}${i.c?`<div class="ctx">${esc(i.c)}</div>`:""}
+  ${KEY[i.id]?`<div class="bkey"><span>ブランディングの系譜での位置</span>${esc(KEY[i.id])}</div>`:""}${i.c?`<div class="ctx">${esc(i.c)}</div>`:""}
   ${m?`<div class="acts"><a class="btn pri" href="${m}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>noteで読む</a><button class="btn sec addmy" data-id="${i.id}">＋ わたしの系譜に加える</button><button class="btn sec cp" data-copy="${m}"><span class="ic"><svg class="cpy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg></span><span class="lb">リンクをコピー</span></button></div>`:""}
   ${m?"":`<div class="acts"><button class="btn sec addmy" data-id="${i.id}">＋ わたしの系譜に加える</button></div>`}
   ${l.length?`<h3>この本より前の本（上流）<span class="c nf" data-v="${l.length}">0</span></h3><ul class="rel">${f(l)}</ul>`:""}
